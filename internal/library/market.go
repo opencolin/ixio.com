@@ -109,6 +109,7 @@ var featured = []MarketServer{
 	evermeServer(),
 	nowledgeServer(),
 	hindsightServer(),
+	AIsaServer(),
 	remoteServer("context7", "Context7", "Upstash", gh("upstash"), "https://mcp.context7.com/mcp",
 		"Up-to-date documentation and code examples for any library, straight into the prompt.", false,
 		Input{Key: "CONTEXT7_API_KEY", Where: "header", Label: "API key", Description: "Optional — raises the rate limit. From context7.com/dashboard", Secret: true, format: "{}"}),
@@ -1848,4 +1849,13 @@ func loadLocked() (*Library, error) {
 	mu.Lock()
 	defer mu.Unlock()
 	return load()
+}
+
+// AIsaServer is AIsa's own tool server (mcp.aisa.one): search the catalog
+// of data APIs, read a price, call one. It takes the same key as the aisa
+// provider, in the Authorization header.
+func AIsaServer() MarketServer {
+	return remoteServer("aisa", "AIsa", "AIsa", "https://aisa.sh/assets/aisa-mark.svg", "https://mcp.aisa.one/mcp",
+		"Search AIsa's catalog of data APIs and models, get a price, and call them, from any agent. Uses the same key as the AIsa provider.", false,
+		Input{Key: "Authorization", Where: "header", Label: "AIsa API key", Description: "From aisa.one", Placeholder: "sk-…", Secret: true, Required: true, format: "Bearer {}"})
 }
