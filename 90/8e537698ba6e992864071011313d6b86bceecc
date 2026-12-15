@@ -1,0 +1,29 @@
+internal/gui/assets/icons/aisa.svg
+  s_7c45f33f389bd5::t_10e191f2812171 1-4
+internal/gui/assets/icons/trustedrouter.svg
+  s_7c45f33f389bd5::t_fac1cee70aa80b 1
+internal/library/aisa_test.go
+  s_7c45f33f389bd5::t_d07c9c9a6cb0f7 1-29
+internal/library/market.go
+  s_7c45f33f389bd5::t_dda7f97abe706c 112,1853-1861
+internal/provider/presets.go
+  s_7c45f33f389bd5::t_295e76f2be2efb 726-741
+internal/provider/tokenrelay_presets_test.go
+  s_7c45f33f389bd5::t_3679b1db8a4bfb 1-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "908e537698ba6e992864071011313d6b86bceecc",
+  "prompts": {},
+  "sessions": {
+    "s_7c45f33f389bd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4db942c6-ad5e-4eaa-a797-59961fd1a222",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
