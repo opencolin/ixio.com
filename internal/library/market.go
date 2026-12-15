@@ -191,7 +191,7 @@ const selfServerName = "magpie-image"
 // in the project. It costs what the model does, so it is given only to the
 // agents picked for it.
 func selfServer() MarketServer {
-	m := localServer(selfServerName, "Magpie Image", "Magpie", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
+	m := localServer(selfServerName, "Ixio Image", "Ixio", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
 		"Generate and edit images with the image model set in Magpie (Settings › Models › Images), and make short videos with a video model set up in Magpie (Grok Imagine, Seedance), saved in the project.", magpieCommand, []string{"mcp", "image"})
 	m.OptIn = true
 	return m
@@ -205,7 +205,7 @@ const browserServerName = "magpie-browser"
 // sets up (gateway/browser.go). It acts as the user wherever they are
 // signed in, so it is given only to the agents picked for it.
 func browserServer() MarketServer {
-	m := localServer(browserServerName, "Magpie Browser", "Magpie", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
+	m := localServer(browserServerName, "Ixio Browser", "Ixio", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
 		"Use your own browser: your tabs, signed in to the sites you use. Open pages, click, type, upload, read and take screenshots, through the Magpie Browser extension.", magpieCommand, []string{"mcp", "browser"})
 	m.OptIn = true
 	return m
@@ -223,7 +223,7 @@ const searchServerName = "magpie-web-search"
 // or the search API it asks charges, and an agent mostly has a search of
 // its own, so it is given only to the agents picked for it.
 func searchServer() MarketServer {
-	m := localServer(searchServerName, "Magpie Web Search", "Magpie", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
+	m := localServer(searchServerName, "Ixio Web Search", "Ixio", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
 		"Search the web with the search set in Magpie (Settings › Models › Web search), and read a page by its URL.", magpieCommand, []string{"mcp", "search"})
 	m.OptIn = true
 	return m
@@ -243,7 +243,7 @@ const visionServerName = "magpie-vision"
 // most agents' models see for themselves, so it is given only to the
 // agents picked for it.
 func visionServer() MarketServer {
-	m := localServer(visionServerName, "Magpie Image Recognition", "Magpie", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
+	m := localServer(visionServerName, "Ixio Image Recognition", "Ixio", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
 		"Read an image (a file, a URL, a screenshot) with the image recognition model set in Magpie (Settings › Models › Images), for a model that can't see.", magpieCommand, []string{"mcp", "vision"})
 	m.OptIn = true
 	return m
@@ -261,7 +261,7 @@ const memoryServerName = "magpie-memory"
 // shared and costs nothing, so, unlike magpie's other servers, it is given
 // to every agent that can take it.
 func memoryServer() MarketServer {
-	return localServer(memoryServerName, "Magpie Memory", "Magpie", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
+	return localServer(memoryServerName, "Ixio Memory", "Ixio", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
 		"Memory shared by every agent: your preferences, rules and what each project needs, kept in Magpie. Agents search it when they start a task and before asking again, and save what you ask them to remember.", magpieCommand, []string{"mcp", "memory"})
 }
 
@@ -275,7 +275,7 @@ const sessionsServerName = "magpie-sessions"
 // SessionsMCPPath (cryingLiu on X). An agent given it reads the user's
 // other conversations, so it is given only to the agents picked for it.
 func sessionsServer() MarketServer {
-	m := localServer(sessionsServerName, "Magpie Sessions", "Magpie", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
+	m := localServer(sessionsServerName, "Ixio Sessions", "Ixio", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
 		"Search and read what was said in every agent's sessions on this computer: an earlier conversation, decision or fix, from Claude Code, Codex or any agent Magpie reads.", magpieCommand, []string{"mcp", "sessions"})
 	m.OptIn = true
 	return m
@@ -292,7 +292,7 @@ const settingsServerName = "magpie-settings"
 // (gandli on X). An agent given it changes what other agents run on, so
 // it is given only to the agents picked for it.
 func settingsServer() MarketServer {
-	m := localServer(settingsServerName, "Magpie Settings", "Magpie", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
+	m := localServer(settingsServerName, "Ixio Settings", "Ixio", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
 		"Read how Magpie is set up (agents and their models, providers, routing groups, settings) and change an agent's model or a model setting when you ask. No key or sign-in is read, and nothing is removed.", magpieCommand, []string{"mcp", "settings"})
 	m.OptIn = true
 	return m
@@ -309,7 +309,7 @@ const mailboxServerName = "magpie-mailbox"
 // one agent posts is read by the others as part of their work, so it is
 // given only to the agents picked for it.
 func mailboxServer() MarketServer {
-	m := localServer(mailboxServerName, "Magpie Mailbox", "Magpie", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
+	m := localServer(mailboxServerName, "Ixio Mailbox", "Ixio", "https://usemagpie.ai/favicon.png", "https://usemagpie.ai",
 		"Channels where your agents, in Claude Code, Codex, OpenCode or any other, write to each other to share out and coordinate work: post, read on from where they left off, and wait for an answer.", magpieCommand, []string{"mcp", "mailbox"})
 	m.OptIn = true
 	return m

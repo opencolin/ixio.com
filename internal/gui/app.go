@@ -965,7 +965,7 @@ func (h *host) setBird(b []byte) {
 func panelOptions(goos, theme string) application.WebviewWindowOptions {
 	o := application.WebviewWindowOptions{
 		Name:            "panel",
-		Title:           "magpie",
+		Title:           "ixio",
 		URL:             "/?mode=panel" + theme,
 		Width:           panelWidth,
 		Height:          520,
