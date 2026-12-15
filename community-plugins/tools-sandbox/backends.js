@@ -123,6 +123,27 @@ export async function runSdk(spec, { load = loadSdkProvider, sdk } = {}) {
   }
 }
 
+// The SDK reads only DOCKER_HOST and otherwise assumes /var/run/docker.sock,
+// which is wrong for Colima, OrbStack and any non-default context, so ask the
+// docker CLI which socket the selected context uses. Undefined means "leave
+// it to the SDK" (DOCKER_HOST set, no CLI, or not a unix socket).
+export async function activeDockerHost(env = process.env, exec) {
+  if (env.DOCKER_HOST?.trim()) return undefined
+  try {
+    const run =
+      exec ??
+      (async () => {
+        const { execFile } = await import("node:child_process")
+        const { promisify } = await import("node:util")
+        return (await promisify(execFile)("docker", ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"], { timeout: 5000 })).stdout
+      })
+    const host = String(await run()).trim()
+    return host.startsWith("unix:///") ? host : undefined
+  } catch {
+    return undefined
+  }
+}
+
 async function loadSdkProvider(name) {
   switch (name) {
     case "e2b":
@@ -130,7 +151,10 @@ async function loadSdkProvider(name) {
     case "daytona":
       return (await import("@opencoredev/sandbox-sdk/daytona")).daytona()
     case "docker":
-      return (await import("@opencoredev/sandbox-sdk/local")).local({})
+    {
+      const dockerHost = await activeDockerHost()
+      return (await import("@opencoredev/sandbox-sdk/local")).local(dockerHost ? { dockerHost } : {})
+    }
     default:
       throw new Error(`Unknown sandbox provider "${name}". Expected one of ${PROVIDERS.join(", ")}.`)
   }

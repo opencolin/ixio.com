@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { clampTimeout, makeTools, providerOf, tail } from "./index.js"
-import { credential, configured, runLuxor, runSdk, shellQuote } from "./backends.js"
+import { activeDockerHost, credential, configured, runLuxor, runSdk, shellQuote } from "./backends.js"
 
 const enc = (s) => new TextEncoder().encode(s)
 
@@ -164,5 +164,16 @@ describe("status", () => {
     expect(out.providers.e2b.ready).toBe(false)
     expect(out.providers.docker.ready).toBe(true)
     expect(JSON.stringify(out)).not.toContain("lx_secret")
+  })
+})
+
+describe("docker socket", () => {
+  test("uses the selected context's unix socket", async () => {
+    expect(await activeDockerHost({}, async () => "unix:///Users/x/.colima/default/docker.sock\n")).toBe("unix:///Users/x/.colima/default/docker.sock")
+  })
+  test("leaves it to the SDK when DOCKER_HOST is set, the CLI fails, or it is not a socket", async () => {
+    expect(await activeDockerHost({ DOCKER_HOST: "tcp://h:2375" }, async () => "unix:///a")).toBeUndefined()
+    expect(await activeDockerHost({}, async () => { throw new Error("no docker") })).toBeUndefined()
+    expect(await activeDockerHost({}, async () => "ssh://host")).toBeUndefined()
   })
 })
