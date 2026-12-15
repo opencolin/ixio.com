@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { clampTimeout, makeTools, providerOf, tail } from "./index.js"
+import { clampTimeout, makeTools, providerOf, tail } from "./tools.js"
 import { activeDockerHost, credential, configured, runLuxor, runSdk, shellQuote } from "./backends.js"
 
 const enc = (s) => new TextEncoder().encode(s)
