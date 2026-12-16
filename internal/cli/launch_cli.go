@@ -99,10 +99,12 @@ func fromTerminal() bool {
 
 // runLauncher is `ixio` with no arguments: the launcher, then what it
 // started. The settings pages (s) open the old screen, and the launcher is
-// back when they are closed.
+// back when they are closed, as it is, on the same picks, after a sandbox was
+// set up.
 func runLauncher() error {
+	var at launcher.Choice
 	for {
-		res, err := tui.RunLauncher()
+		res, err := tui.RunLauncher(at)
 		if err != nil {
 			return err
 		}
@@ -115,6 +117,13 @@ func runLauncher() error {
 			// g on the Agents page started Claude Code, and it has ended
 			if tui.LaunchRequested() {
 				return nil
+			}
+		case res.SetUp:
+			at = res.Choice
+			if err := setUpLuxor(os.Stdin, os.Stderr); err != nil {
+				// said here, as the launcher's screen would cover it
+				fmt.Fprintf(os.Stderr, "\nixio: %v\nPress Enter to go back. ", err)
+				fmt.Scanln()
 			}
 		case res.Start:
 			return runChoice(res.Choice)
@@ -135,6 +144,11 @@ func runChoice(c launcher.Choice) error {
 	}
 	if c.Sandbox == "" {
 		c.Sandbox = "here"
+	}
+	if sb, ok := launcher.SandboxOf(c.Sandbox); ok && !sb.Ready && sb.Setup != "" && fromTerminal() {
+		if err := setUpLuxor(os.Stdin, os.Stderr); err != nil {
+			return err
+		}
 	}
 	if err := c.Validate(); err != nil {
 		return err

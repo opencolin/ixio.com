@@ -21,10 +21,12 @@ import (
 // LauncherResult is what the launcher was closed with.
 type LauncherResult struct {
 	Choice launcher.Choice
-	// Start: Enter started Choice. Otherwise the launcher was left, or Settings
-	// asks for the settings pages.
+	// Start: Enter started Choice. Otherwise the launcher was left, Settings
+	// asks for the settings pages, or SetUp for Choice's sandbox to be set up
+	// before a start there.
 	Start    bool
 	Settings bool
+	SetUp    bool
 }
 
 type launchPane int
@@ -85,9 +87,11 @@ type launcherModel struct {
 	result LauncherResult
 }
 
-// RunLauncher opens the launcher and answers what the user did with it.
-func RunLauncher() (LauncherResult, error) {
-	m := newLauncher()
+// RunLauncher opens the launcher and answers what the user did with it. It
+// opens on the last start's picks, or on at's when it has any: the ones the
+// launcher was left with to set their sandbox up.
+func RunLauncher(at launcher.Choice) (LauncherResult, error) {
+	m := newLauncher(at)
 	final, err := tea.NewProgram(m, tea.WithAltScreen()).Run()
 	if err != nil {
 		return LauncherResult{}, err
@@ -95,23 +99,43 @@ func RunLauncher() (LauncherResult, error) {
 	return final.(launcherModel).result, nil
 }
 
-func newLauncher() launcherModel {
+func newLauncher(at launcher.Choice) launcherModel {
 	st := launcher.Load()
+	if at.Agent != "" {
+		st.Models[at.Agent] = at.Model
+	}
 	m := launcherModel{st: st, w: 100, h: 30, checking: true}
 	m.agents = launcher.Agents(st)
 	// the sandboxes are asked in the background (Docker takes a moment): the
 	// rows are there at once
-	m.sandboxes = []launcher.Sandbox{{ID: "here", Name: "This computer", Ready: true}}
-	for _, id := range []string{"docker", "luxor", "e2b", "daytona"} {
+	for _, id := range launcher.SandboxIDs() {
 		sb, _ := launcher.SandboxOf(id)
-		sb.Ready, sb.Needs = false, "checking…"
-		if id == "e2b" || id == "daytona" {
-			sb.Needs = "not available yet"
+		switch id {
+		case "here":
+		case "e2b", "daytona":
+			sb.Ready, sb.Needs = false, "not available yet"
+		default:
+			sb.Ready, sb.Needs, sb.Setup = false, "checking…", ""
 		}
 		m.sandboxes = append(m.sandboxes, sb)
 	}
 	m.focus = paneModel
+	if at.Agent != "" {
+		m.cur[paneAgent] = max(0, slices.IndexFunc(m.agents, func(a launcher.AgentRow) bool { return a.ID == at.Agent }))
+		// as if just moved there: it stays under the cursor when it still isn't
+		// set up, to be tried again
+		m.focus, m.sbMoved = paneSandbox, true
+		m.cur[paneSandbox] = max(0, slices.IndexFunc(m.sandboxes, func(s launcher.Sandbox) bool { return s.ID == at.Sandbox }))
+	}
 	m.loadModels(true)
+	if r := m.model(); at.Model != "" && (r == nil || r.Ref != at.Model) {
+		// picked from a provider's whole list, not served yet: still the pick
+		cat := launcher.Catalogue(m.models)
+		if i := slices.IndexFunc(cat, func(x launcher.ModelRow) bool { return x.Ref == at.Model }); i >= 0 {
+			m.models = append([]launcher.ModelRow{cat[i]}, m.models...)
+			m.cur[paneModel] = 0
+		}
+	}
 	return m
 }
 
@@ -316,7 +340,8 @@ func (m launcherModel) paneLen(p launchPane) int {
 	return len(m.sandboxes)
 }
 
-// start closes the launcher on the three picks, or says why it can't.
+// start closes the launcher on the three picks, to start them or to set their
+// sandbox up first, or says why it can't.
 func (m launcherModel) start() (tea.Model, tea.Cmd) {
 	a, r, sb := m.agent(), m.model(), m.sandbox()
 	switch {
@@ -326,14 +351,14 @@ func (m launcherModel) start() (tea.Model, tea.Cmd) {
 	case r == nil:
 		m.say("No model yet: press a to add a provider", false)
 		return m, nil
-	case !sb.Ready:
+	case !sb.Ready && sb.Setup == "":
 		m.say(sb.Name+" isn't ready: "+sb.Needs, false)
 		return m, nil
 	case sb.Remote && r.RemoteRefusal() != "":
 		m.say(r.RemoteRefusal(), false)
 		return m, nil
 	}
-	m.result = LauncherResult{Start: true, Choice: launcher.Choice{Agent: a.ID, Model: r.Ref, Sandbox: sb.ID}}
+	m.result = LauncherResult{Start: sb.Ready, SetUp: !sb.Ready, Choice: launcher.Choice{Agent: a.ID, Model: r.Ref, Sandbox: sb.ID}}
 	return m, tea.Quit
 }
 
@@ -579,7 +604,10 @@ func (m launcherModel) panesView(w int) string {
 	sbRows := make([]paneRow, len(m.sandboxes))
 	for i, s := range m.sandboxes {
 		sbRows[i] = paneRow{main: s.Name, dim: !s.Ready}
-		if !s.Ready {
+		switch {
+		case !s.Ready && s.Setup != "":
+			sbRows[i].sub = "— not set up yet"
+		case !s.Ready:
 			sbRows[i].sub = "— " + s.Needs
 		}
 	}
@@ -689,7 +717,10 @@ func (m launcherModel) statusView(w int) string {
 		if !r.Added {
 			line += sMuted.Render("  (adds it to " + r.ProviderName + "'s models)")
 		}
-		if !sb.Ready {
+		switch {
+		case !sb.Ready && sb.Setup != "":
+			line = sKey.Render("Enter ") + sNameOn.Render("sets up "+sb.Name+": "+sb.Setup)
+		case !sb.Ready:
 			line = sBad.Render(sb.Name + " isn't ready: " + sb.Needs)
 		}
 	}

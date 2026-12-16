@@ -124,7 +124,7 @@ func StartLuxor(o LuxorOpts) error {
 	home := guestHome(cli, name)
 	work := home + "/work"
 	conf := home + "/.config/ixio"
-	if err := lx("sandbox", "exec", "--session", name, "-c", "mkdir -p "+sq(conf)+" && chmod 700 "+sq(conf)); err != nil {
+	if err := lx("sandbox", "exec", "--session", name, "-c", "mkdir -p "+sq(conf)+" && chmod 700 "+sq(conf)+" && echo luxor > "+sq(conf+"/"+insideFile)); err != nil {
 		return fmt.Errorf("the sandbox doesn't answer: %w", err)
 	}
 	// what is installed from the network comes first, while no key is in the
@@ -251,7 +251,9 @@ func install(o LuxorOpts, repo, branch, work string) string {
 
 // start is the script that makes the key's file private to its user, and
 // leaves the agent running in tmux, in the work folder; an agent that is
-// running is left alone.
+// running is left alone. One that ends in its first seconds fails the start
+// with what it said: attached to, all there was to see was tmux's "no
+// sessions" and a shell.
 func start(o LuxorOpts, work, keyFile string) string {
 	k := o.Kind
 	launch := "ixio launch " + k.ID + " --sandbox here"
@@ -269,8 +271,22 @@ func start(o LuxorOpts, work, keyFile string) string {
 		"chmod 600 " + sq(keyFile),
 		`export PATH="$HOME/.local/bin:$PATH"`,
 		"cd " + sq(work),
-		// the tmux server inherits this shell's environment (PATH)
-		"tmux has-session -t =" + luxorTmux + " 2>/dev/null || tmux new-session -d -s " + luxorTmux + " " + sq(launch),
+		"if ! tmux has-session -t =" + luxorTmux + " 2>/dev/null; then",
+		// the tmux server inherits this shell's environment (PATH); an ended
+		// agent's pane is kept while it is watched, for what is on it
+		"  tmux new-session -d -s " + luxorTmux + " " + sq(launch) + ` \; set-option remain-on-exit on`,
+		"  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do",
+		"    sleep 0.25",
+		"    if [ \"$(tmux list-panes -t =" + luxorTmux + ": -F '#{pane_dead}')\" = 1 ]; then",
+		// from the top of its history, with wrapped lines whole: tmux scrolls
+		// the pane by a line to say that it is dead
+		"      tmux capture-pane -p -J -S - -t =" + luxorTmux + ": | sed -e '/^ *$/d' -e '/^Pane is dead/d' >&2",
+		"      tmux kill-session -t =" + luxorTmux,
+		"      exit 1",
+		"    fi",
+		"  done",
+		"  tmux set-option -t =" + luxorTmux + ": remain-on-exit off",
+		"fi",
 		"echo ixio-session-ready",
 	}, "\n")
 }
