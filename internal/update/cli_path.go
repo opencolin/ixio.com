@@ -15,6 +15,11 @@ import (
 	"github.com/yetone/magpie/internal/proc"
 )
 
+// CLIName is the command the installer and "add to PATH" link exe as.
+// It is not "magpie", so Ixio never replaces the command of a Magpie
+// installed beside it.
+const CLIName = "ixio"
+
 // The `magpie` command in a terminal (PAMI on Discord: a way in the app to
 // put it there, and to see whether it is). install.sh links it, Homebrew
 // links it, but the app downloaded from the site — and every Windows one —
