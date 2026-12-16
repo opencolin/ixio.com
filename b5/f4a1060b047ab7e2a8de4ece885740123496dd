@@ -1,0 +1,23 @@
+internal/update/update.go
+  s_7c45f33f389bd5::t_7e8dca6462cdf5 133-141,177-179
+internal/update/updates_off_test.go
+  s_7c45f33f389bd5::t_b9d45dfbf6d522 1-24
+internal/update/updates_on_test.go
+  s_7c45f33f389bd5::t_5d886c59bf2c0c 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b5f4a1060b047ab7e2a8de4ece885740123496dd",
+  "prompts": {},
+  "sessions": {
+    "s_7c45f33f389bd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4db942c6-ad5e-4eaa-a797-59961fd1a222",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
