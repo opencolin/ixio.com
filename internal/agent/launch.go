@@ -206,13 +206,20 @@ func LaunchPrepare(kind, home, model string) (LaunchPlan, error) {
 // Code applies a --settings file's env only once it has its first-run state
 // (Claude Code 2.1.348, in a home it never ran in: the first request went
 // to Anthropic with magpie's key, a 401), so the same two variables, the
-// file's own values, are set beside it.
+// file's own values, are set beside it. The file's blanks (an API key, the
+// cloud switches) are set there too, for the same reason: a shell that exports
+// one would otherwise send the first request past magpie. A start puts these
+// after the shell's environment, and the last of a repeated name is the one
+// the child gets.
 func claudeLaunchPlan(path string) LaunchPlan {
 	p := LaunchPlan{Args: []string{"--settings", path}, Dir: path}
 	for _, k := range []string{"ANTHROPIC_BASE_URL", "ANTHROPIC_AUTH_TOKEN"} {
 		if v, ok := edit.GetJSON(path, "env."+k); ok && v != "" {
 			p.Env = append(p.Env, k+"="+v)
 		}
+	}
+	for _, k := range claudeLaunchBlanks() {
+		p.Env = append(p.Env, k+"=")
 	}
 	return p
 }
