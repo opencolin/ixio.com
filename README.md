@@ -1,6 +1,18 @@
 # Ixio
 
-> **Ixio** is a fork of [Magpie](https://github.com/yetone/magpie) (MIT) by Token Relay. It adds AIsa and TrustedRouter as providers, AIsa's tool server, and a cloud-sandbox tool plugin (Luxor, E2B, Daytona, Docker). Everything below is Magpie's own documentation and still describes the app; build it as `ixio` (`make cli`); it keeps its settings in `~/.config/ixio` and links itself as `ixio`, so it runs beside an installed Magpie without touching it. Some help text and the Windows installer paths still say `magpie`. Run it on its own port if Magpie is running: set `MAGPIE_ADDR`. Updates, share links and the plugin market still use upstream's services at usemagpie.ai.
+> **Ixio** is a fork of [Magpie](https://github.com/yetone/magpie) (MIT) by Token Relay. It adds AIsa and TrustedRouter as providers, AIsa's tool server, and a cloud-sandbox tool plugin (Luxor, E2B, Daytona, Docker) that is on from the first start.
+>
+> **What it does.** Ixio is a gateway that sits on your machine and an agent's picker: you add providers once, and it points Claude Code, Codex and the other agents at them. It does not start an agent by itself, except Claude Code:
+>
+> ```
+> ixio provider add aisa -     # add a provider (the key comes from stdin)
+> ixio claude run              # start Claude Code through Ixio; the gateway starts itself
+> ixio                         # a terminal screen to pick each agent's model; g there starts Claude Code
+> ```
+>
+> `ixio claude run` leaves your own `~/.claude/settings.json` alone, so a plain `claude` still runs on your own account.
+>
+> **Beside Magpie.** Everything below is Magpie's own documentation and still describes the app. Ixio keeps its settings in `~/.config/ixio`, links itself as `ixio`, serves on port 3435 (Magpie's is 3425) and installs its background service as `ixio` / `com.opencolin.ixio.serve`, so it runs beside an installed Magpie without touching it. Some help text and the Windows installer paths still say `magpie`. Updates, share links and the plugin market still use upstream's services at usemagpie.ai.
 
 ---
 

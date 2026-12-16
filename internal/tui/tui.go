@@ -190,7 +190,7 @@ func Run(ready func()) error {
 	served := gw.here.Load()
 	stop()
 	wait()
-	if served {
+	if served && !launchClaude.Load() {
 		fmt.Fprintln(os.Stderr, keepGateway(connected(m.agents)))
 	}
 	return err
@@ -532,6 +532,9 @@ func (m model) updateList(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	}
 	switch msg.String() {
 	case "q", "esc":
+		return m, tea.Quit
+	case "g":
+		launchClaude.Store(true)
 		return m, tea.Quit
 	case "j", "down":
 		m.row = (m.row + 1) % len(m.agents)
@@ -936,7 +939,7 @@ func (m model) View() string {
 				footer = hints(m.pagesKeys(), "pages", "q", "quit")
 				break
 			}
-			footer = hints("↑↓", "agent", "←→", "field", "↵", "change", "s", "save profile", "p", "profiles", m.pagesKeys(), "pages", "q", "quit")
+			footer = hints("↑↓", "agent", "←→", "field", "↵", "change", "g", "launch Claude Code", "s", "save profile", "p", "profiles", m.pagesKeys(), "pages", "q", "quit")
 		}
 	case modePick, modeProfiles:
 		body = m.viewPicker()
@@ -989,7 +992,7 @@ func (m model) View() string {
 }
 
 func (m model) header(crumbs ...string) string {
-	s := pad + sTitle.Render("◉ magpie")
+	s := pad + sTitle.Render("◉ ixio")
 	if len(crumbs) == 0 {
 		// the pages, this one marked
 		s += "  "

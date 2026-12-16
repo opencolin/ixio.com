@@ -68,7 +68,13 @@ func mainUsage() string {
 	return strings.Join(keep, "")
 }
 
-const usage = `magpie — one place to pick every agent's model
+const usage = `ixio — start Claude Code on any model, and pick every agent's model
+
+  Start here:
+  ixio provider add aisa <key|->  add a provider (- reads the key from stdin)
+  ixio claude run                 start Claude Code through ixio; the gateway starts by itself
+  ixio                            a terminal screen: pick each agent's model; g there starts Claude Code
+  The rest of this list is Magpie's, and says magpie where it means this program (ixio).
 
   magpie                          open the app: a window plus a menu bar icon
   magpie tray                     start in the menu bar only
@@ -369,7 +375,14 @@ func exit(code int) {
 func runTUI() error {
 	// the terminal closing (SIGHUP) drains the gateway it serves first
 	defer stopGatewayOnSignal(tuiStop)()
-	return tuiRun(ownSignals)
+	if err := tuiRun(ownSignals); err != nil {
+		return err
+	}
+	// g on the Agents page: the screen is closed, Claude Code starts
+	if tui.LaunchRequested() {
+		return claudeRun(nil)
+	}
+	return nil
 }
 
 // tuiCmd: magpie tui [--gateway], --gateway being gateway mode
