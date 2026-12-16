@@ -1,0 +1,49 @@
+README.md
+  s_7c45f33f389bd5::t_ee6e074d4666a9 3-15
+internal/cli/claude_launch_cli.go
+  s_7c45f33f389bd5::t_0720b29279b4ce 93-94
+internal/cli/gateway_autostart.go
+  s_7c45f33f389bd5::t_d60545b22a5bb6 1-76
+internal/cli/gateway_autostart_test.go
+  s_7c45f33f389bd5::t_985bd1648d2db8 1-66
+internal/cli/gateway_detach_unix.go
+  s_7c45f33f389bd5::t_930762c583824b 1-17
+internal/cli/gateway_detach_windows.go
+  s_7c45f33f389bd5::t_e9974b71893a66 1-8
+internal/cli/main.go
+  s_7c45f33f389bd5::t_7ab8aea6c3e087 71-77,378-385
+internal/daemon/daemon.go
+  s_7c45f33f389bd5::t_0ab35136783668 30-32
+internal/daemon/daemon_test.go
+  s_7c45f33f389bd5::t_49a2faca96938d 87,121,134,189,251,258,282,290,299,358,364,368,463,466,610,651
+internal/daemon/launchd.go
+  s_7c45f33f389bd5::t_0747c6860a4044 17
+internal/settings/settings.go
+  s_7c45f33f389bd5::t_35ed870b765f08 3005-3006
+internal/tui/i18n.go
+  s_7c45f33f389bd5::t_a72599eb8b98dd 445-446
+internal/tui/launch.go
+  s_7c45f33f389bd5::t_dba336d128b314 1-13
+internal/tui/launch_test.go
+  s_7c45f33f389bd5::t_92b882a7e30d6b 1-38
+internal/tui/routing_window_test.go
+  s_7c45f33f389bd5::t_7d37901289c548 55
+internal/tui/tui.go
+  s_7c45f33f389bd5::t_dee3fd24b5def8 193,536-538,942,995
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b1d673dac060ba415b7cf2723de346b237a8e062",
+  "prompts": {},
+  "sessions": {
+    "s_7c45f33f389bd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4db942c6-ad5e-4eaa-a797-59961fd1a222",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
