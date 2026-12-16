@@ -1,0 +1,53 @@
+Makefile
+  s_7c45f33f389bd5::t_6f6b99d629f776 78,81,84
+README.md
+  s_7c45f33f389bd5::t_5b421e96f337ab 3
+internal/appdir/appdir.go
+  s_7c45f33f389bd5::t_7d8e476f603ffe 220,226,265-269,277,279,296,309,311,331,337,340,342
+internal/appdir/appdir_test.go
+  s_7c45f33f389bd5::t_c07e24f929d050 130,199,208,251
+internal/appdir/blocked_test.go
+  s_7c45f33f389bd5::t_92331dded7fb5e 35
+internal/appdir/claude_homes_test.go
+  s_7c45f33f389bd5::t_180d4f0574840c 30
+internal/appdir/env_test.go
+  s_7c45f33f389bd5::t_7215d4e09e092a 37,40
+internal/appdir/join_test.go
+  s_7c45f33f389bd5::t_baef6e3238e24e 28,33,38
+internal/appdir/logs_test.go
+  s_7c45f33f389bd5::t_91659536574913 23-26,37,40
+internal/appdir/runtime_test.go
+  s_7c45f33f389bd5::t_f69cf7538725ed 57
+internal/appdir/userdirs_test.go
+  s_7c45f33f389bd5::t_d893f3a073444f 229-230
+internal/update/cli_path.go
+  s_7c45f33f389bd5::t_15728f04447b44 233
+internal/update/cli_path_other.go
+  s_7c45f33f389bd5::t_041647c83cba84 67-72,74
+internal/update/cli_path_test.go
+  s_7c45f33f389bd5::t_0f7042cb92ad96 58,61,83,98,114,132,136
+internal/update/launcher_add_test.go
+  s_7c45f33f389bd5::t_9e0dd71cd64c6e 46,65,71
+internal/update/relaunch_fallback_test.go
+  s_7c45f33f389bd5::t_4e0bca40df51a5 192
+internal/update/relink.go
+  s_7c45f33f389bd5::t_84df6365d09d0c 66
+internal/update/relink_test.go
+  s_7c45f33f389bd5::t_09cc3a428beb55 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "64d37ae195316d0f80f0570bd14e2bf3e4d55a00",
+  "prompts": {},
+  "sessions": {
+    "s_7c45f33f389bd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4db942c6-ad5e-4eaa-a797-59961fd1a222",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
