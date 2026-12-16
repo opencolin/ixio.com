@@ -7,6 +7,7 @@ import (
 
 	"github.com/yetone/magpie/internal/cli"
 	"github.com/yetone/magpie/internal/notices"
+	"github.com/yetone/magpie/internal/settings"
 	// the built-in plugins, registered with the runtime (internal/pluginrt)
 	_ "github.com/yetone/magpie/plugins/all"
 )
@@ -22,7 +23,12 @@ var version = "dev"
 //go:embed THIRD_PARTY_NOTICES
 var thirdParty string
 
+// ixioPort is Ixio's gateway port, so it runs beside an installed Magpie,
+// which has 3425. MAGPIE_ADDR and Settings still override it.
+const ixioPort = 3435
+
 func main() {
+	settings.DefaultPort = ixioPort
 	notices.Text = thirdParty
 	cli.Main(version)
 }

@@ -90,8 +90,8 @@ func claudeRun(args []string) error {
 	if err != nil {
 		return fmt.Errorf("writing claude-magpie's settings: %w", err)
 	}
-	if !claudeGatewayUp() {
-		fmt.Fprintln(os.Stderr, "magpie: the gateway isn't running, so Claude Code's requests will fail: open magpie, or run `magpie serve`")
+	if err := ensureGateway(claudeGatewayUp, os.Stderr); err != nil {
+		return err
 	}
 	mark := agent.ClaudeLaunchBefore(home)
 	claudeLetGo()

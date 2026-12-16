@@ -3002,8 +3002,10 @@ func CheckProxy(p string) error {
 }
 
 // DefaultPort is the gateway's port unless Settings or MAGPIE_ADDR say
-// another.
-const DefaultPort = 3425
+// another. It is Magpie's, and a var only so that main can give Ixio its own
+// (main.go: 3435), which lets the two run on one computer and leaves every
+// test of the gateway's address as it is upstream.
+var DefaultPort = 3425
 
 // CheckPort says what is wrong with a port for the gateway: one from 1024
 // to 65535 (below that a system wants an administrator to listen on it),
