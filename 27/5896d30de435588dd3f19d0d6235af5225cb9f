@@ -1,0 +1,27 @@
+internal/plugin/bundled.go
+  s_7c45f33f389bd5::t_d5a0a1fdb70875 1-137
+internal/cli/main.go
+  s_7c45f33f389bd5::t_251f07e215d132 416-420
+internal/plugin/bundled/tools-sandbox/README.md
+  s_7c45f33f389bd5::t_65c4f7315ab238 12-21,23,26
+internal/plugin/bundled_test.go
+  s_7c45f33f389bd5::t_3a2f9614111eb4 1-100
+internal/plugin/store.go
+  s_7c45f33f389bd5::t_3b719ea8d7a338 929
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "275896d30de435588dd3f19d0d6235af5225cb9f",
+  "prompts": {},
+  "sessions": {
+    "s_7c45f33f389bd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4db942c6-ad5e-4eaa-a797-59961fd1a222",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
