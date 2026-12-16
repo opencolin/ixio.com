@@ -1,0 +1,49 @@
+README.md
+  s_23352fb6b84f67::t_6a9c809521d921 15
+internal/cli/launch_cli.go
+  s_23352fb6b84f67::t_42ff067aecee2b 102-103,105,107,121-127,148-152
+internal/cli/luxor_setup.go
+  s_23352fb6b84f67::t_372fe3e73cc9da 1-59
+internal/cli/luxor_setup_test.go
+  s_23352fb6b84f67::t_d2f61896c4e70e 1-93
+internal/launcher/choice.go
+  s_23352fb6b84f67::t_972f01eb03bdf6 47-49
+internal/launcher/luxor.go
+  s_23352fb6b84f67::t_69e57f556bf0c0 127,254-256,274-289
+internal/launcher/luxor_install.go
+  s_23352fb6b84f67::t_f4088736964d5f 1-32
+internal/launcher/models.go
+  s_58534d42a3d600::t_db24978a329d1e 4,9,187-189,191-195,199-237,245,251,254
+internal/launcher/sandbox.go
+  s_23352fb6b84f67::t_3b1e69002e86cc 4,8,12,25-27,45,52-73,77-89,100,132-133,138-152,175-178,180-181,183,185,190-206
+internal/launcher/sandbox_test.go
+  s_23352fb6b84f67::t_c755cbd29ec6a1 1-220
+internal/tui/launcher.go
+  s_23352fb6b84f67::t_143aa524f0d379 24-26,29,90-94,102,104-106,111,113-118,123-129,131-138,343-344,354,361,607-610,720-723
+internal/tui/launcher_pick_test.go
+  s_23352fb6b84f67::t_42502bbeac51be 4-11,14-15,17,76-143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "584772aaf093eee1eb85805b9e0b825a13deec20",
+  "prompts": {},
+  "sessions": {
+    "s_23352fb6b84f67": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "921599aa-79a1-4c8e-b222-62429da2d73b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    },
+    "s_58534d42a3d600": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a2b4d705-a8b3-4f67-adbc-d86fe3185d71",
+        "model": "unknown"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
