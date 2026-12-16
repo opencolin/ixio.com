@@ -1,10 +1,12 @@
 package launcher
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/provider"
@@ -182,11 +184,56 @@ func Expose(ref string) (bool, error) {
 // Find is the model of agentID that name means: one served now by its
 // catalog ref, the agent's own spelling of it or its label, else one of a
 // provider's whole list by its ref. serve says it is the last: magpie doesn't
-// serve it yet, and Serve makes it so. Find changes nothing.
+// serve it yet, and Serve makes it so. Find changes no pick, but asks a
+// provider that never was asked for its list: in a new sandbox only its key
+// is there, and every model of it was one ixio doesn't serve.
 func Find(agentID, name string) (row ModelRow, serve bool, err error) {
-	have, err := Models(agentID)
+	row, serve, found, err := find(agentID, name)
+	if err != nil || found {
+		return row, serve, err
+	}
+	asked, err := askFirstList(name)
 	if err != nil {
 		return ModelRow{}, false, err
+	}
+	if asked {
+		if row, serve, found, err = find(agentID, name); err != nil || found {
+			return row, serve, err
+		}
+	}
+	return ModelRow{}, false, fmt.Errorf("%s isn't a model ixio serves: `ixio models` lists them", name)
+}
+
+// firstListWait is how long a provider's first list is waited for.
+const firstListWait = 20 * time.Second
+
+// askFirstList asks the provider that ref names for its model list when it
+// never was asked, and says whether it answered one.
+func askFirstList(ref string) (bool, error) {
+	pid, id := SplitRef(ref)
+	if pid == "" || id == "" {
+		return false, nil
+	}
+	p, err := provider.Find(pid)
+	if err != nil || p.Off || p.Account != nil || p.ListsOff() {
+		return false, nil
+	}
+	if _, had := p.Listed(); had {
+		return false, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), firstListWait)
+	defer cancel()
+	if _, err := p.Fetch(ctx); err != nil {
+		return false, fmt.Errorf("asking %s for its models: %w", p.Name, err)
+	}
+	return true, nil
+}
+
+// find is Find over the lists there are now.
+func find(agentID, name string) (row ModelRow, serve, found bool, err error) {
+	have, err := Models(agentID)
+	if err != nil {
+		return ModelRow{}, false, false, err
 	}
 	for _, by := range []func(ModelRow) string{
 		func(m ModelRow) string { return m.Ref },
@@ -195,16 +242,16 @@ func Find(agentID, name string) (row ModelRow, serve bool, err error) {
 	} {
 		for _, m := range have {
 			if strings.EqualFold(by(m), name) {
-				return m, false, nil
+				return m, false, true, nil
 			}
 		}
 	}
 	for _, m := range Catalogue(have) {
 		if strings.EqualFold(m.Ref, name) {
-			return m, true, nil
+			return m, true, true, nil
 		}
 	}
-	return ModelRow{}, false, fmt.Errorf("%s isn't a model ixio serves: `ixio models` lists them", name)
+	return ModelRow{}, false, false, nil
 }
 
 // Serve adds a model of a provider's whole list (Find's, with serve) to what

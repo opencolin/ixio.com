@@ -44,6 +44,9 @@ func (c Choice) Describe(model string) string {
 func SandboxPhrase(id string) string {
 	switch id {
 	case "", "here":
+		if Inside() != "" {
+			return "in this sandbox"
+		}
 		return "on this computer"
 	case "docker":
 		return "in Docker"
