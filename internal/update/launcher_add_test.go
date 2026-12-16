@@ -43,7 +43,7 @@ func TestAddLauncherBesideTheCommand(t *testing.T) {
 	if p != filepath.Join(bin, "claude-magpie") {
 		t.Fatalf("launcher at %s, want in %s", p, bin)
 	}
-	if l, err := os.Readlink(filepath.Join(bin, "magpie")); err != nil || l != exe {
+	if l, err := os.Readlink(filepath.Join(bin, CLIName)); err != nil || l != exe {
 		t.Fatalf("the magpie command wasn't put on PATH first: %q, %v", l, err)
 	}
 	b, _ := os.ReadFile(p)
@@ -62,13 +62,13 @@ func TestAddLauncherBesideTheCommand(t *testing.T) {
 	if _, err := os.Stat(p); !os.IsNotExist(err) {
 		t.Fatal("the launcher is still there")
 	}
-	if _, err := os.Lstat(filepath.Join(bin, "magpie")); err != nil {
+	if _, err := os.Lstat(filepath.Join(bin, CLIName)); err != nil {
 		t.Fatal("removing the launcher took the magpie command out")
 	}
 
 	// Settings › Command line puts claude-magpie beside magpie, with
 	// nothing more asked
-	os.Remove(filepath.Join(bin, "magpie"))
+	os.Remove(filepath.Join(bin, CLIName))
 	if _, err := AddCLI(""); err != nil {
 		t.Fatal(err)
 	}

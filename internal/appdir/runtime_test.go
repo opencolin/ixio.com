@@ -54,7 +54,7 @@ func TestRuntimeMigration(t *testing.T) {
 		t.Setenv("HOME", home)
 		t.Setenv("USERPROFILE", home)
 		t.Setenv("XDG_CONFIG_HOME", "relative")
-		if got := Runtimes(); got != filepath.Join(home, ".config", "magpie", "runtimes") {
+		if got := Runtimes(); got != filepath.Join(home, ".config", "ixio", "runtimes") {
 			t.Fatalf("relative config used: %s", got)
 		}
 	})

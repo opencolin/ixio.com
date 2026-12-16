@@ -127,7 +127,7 @@ func TestFolders(t *testing.T) {
 	t.Cleanup(func() { UseExecutable("") })
 
 	UseExecutable("")
-	if Portable() != "" || Config() != filepath.Join(r, "cfg", "magpie") || Cache() != filepath.Join(r, "cache", "magpie") {
+	if Portable() != "" || Config() != filepath.Join(r, "cfg", "ixio") || Cache() != filepath.Join(r, "cache", "ixio") {
 		t.Errorf("installed: portable %q, config %q, cache %q", Portable(), Config(), Cache())
 	}
 	if d, _ := SystemCache(); filepath.Base(d) != "magpie" {
@@ -196,7 +196,7 @@ func TestResolveSharedFolder(t *testing.T) {
 		t.Errorf("nothing installed: Passed %q", got)
 	}
 	// installed magpie has its files: the data folder isn't taken
-	touch(t, filepath.Join(r, "cfg", "magpie", "providers.json"))
+	touch(t, filepath.Join(r, "cfg", "ixio", "providers.json"))
 	if got := Resolve(exe); got != "" {
 		t.Errorf("installed has files: %q, want installed", got)
 	}
@@ -205,7 +205,7 @@ func TestResolveSharedFolder(t *testing.T) {
 	}
 	t.Cleanup(func() { UseExecutable("") })
 	UseExecutable(exe)
-	if Config() != filepath.Join(r, "cfg", "magpie") {
+	if Config() != filepath.Join(r, "cfg", "ixio") {
 		t.Errorf("Config %q, want the installed folder", Config())
 	}
 	// asked for with .portable: portable
@@ -248,7 +248,7 @@ func TestResolveDownloads(t *testing.T) {
 	if got := Resolve(exe); got != data {
 		t.Errorf("portable run before: %q, want %q", got, data)
 	}
-	touch(t, filepath.Join(h, ".config", "magpie", "logins.json"))
+	touch(t, filepath.Join(h, ".config", "ixio", "logins.json"))
 	if got := Resolve(exe); got != "" {
 		t.Errorf("installed has files: %q, want installed", got)
 	}
