@@ -230,7 +230,7 @@ func cliNames() []string {
 		// beside the app (com.go), runs before magpie.exe
 		return []string{"magpie.com", "magpie.exe", "magpie.cmd", "magpie.bat"}
 	}
-	return []string{"magpie"}
+	return []string{CLIName}
 }
 
 // findCLI is the magpie a shell with PATH dirs runs, "" none.

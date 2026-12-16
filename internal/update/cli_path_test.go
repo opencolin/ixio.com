@@ -55,10 +55,10 @@ func TestCLIOnPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !v.Ours || v.Command != filepath.Join(bin, "magpie") || !v.Shells[0].Ours || v.Shells[1].Ours {
+	if !v.Ours || v.Command != filepath.Join(bin, CLIName) || !v.Shells[0].Ours || v.Shells[1].Ours {
 		t.Fatalf("after Add: %+v", v)
 	}
-	if l, err := os.Readlink(filepath.Join(bin, "magpie")); err != nil || l != exe {
+	if l, err := os.Readlink(filepath.Join(bin, CLIName)); err != nil || l != exe {
 		t.Fatalf("link = %q, %v", l, err)
 	}
 	if _, err := os.Stat(filepath.Join(h, ".zshrc")); !os.IsNotExist(err) {
@@ -80,7 +80,7 @@ func TestCLIOnPath(t *testing.T) {
 	}
 
 	// another copy that runs first is replaced by the link, as install.sh's ln -sf
-	copied := filepath.Join(other, "magpie")
+	copied := filepath.Join(other, CLIName)
 	testenv.Program(t, copied, "#!/bin/sh\necho old\n")
 	paths["/bin/zsh"] = []string{other, bin}
 	if v = ReadCLI(); v.Ours || v.Command != copied || v.Dir != other {
@@ -95,7 +95,7 @@ func TestCLIOnPath(t *testing.T) {
 
 	// no folder on PATH: Add says so, and zsh picked gets its profile
 	os.Remove(copied)
-	os.Remove(filepath.Join(bin, "magpie"))
+	os.Remove(filepath.Join(bin, CLIName))
 	paths["/bin/zsh"] = []string{"/usr/bin"}
 	if v = ReadCLI(); v.Dir != "" {
 		t.Fatalf("no folder: %+v", v)
@@ -111,7 +111,7 @@ func TestCLIOnPath(t *testing.T) {
 	if !strings.HasPrefix(string(b), "alias ll='ls -l'\n") || !strings.Contains(string(b), "\n"+`export PATH="$HOME/.local/bin:$PATH"`+"\n") {
 		t.Fatalf(".zshrc:\n%s", b)
 	}
-	if l, _ := os.Readlink(filepath.Join(bin, "magpie")); l != exe {
+	if l, _ := os.Readlink(filepath.Join(bin, CLIName)); l != exe {
 		t.Fatal("zsh picked didn't link the command in ~/.local/bin")
 	}
 	if _, err := AddCLI("nu"); err == nil {
@@ -129,11 +129,11 @@ func TestCLIOnPath(t *testing.T) {
 
 	// a translocated app is refused, nothing written
 	cliStuck = func() string { return "translocated" }
-	os.Remove(filepath.Join(bin, "magpie"))
+	os.Remove(filepath.Join(bin, CLIName))
 	if _, err := AddCLI(""); err == nil {
 		t.Fatal("a translocated app was linked")
 	}
-	if _, err := os.Lstat(filepath.Join(bin, "magpie")); !os.IsNotExist(err) {
+	if _, err := os.Lstat(filepath.Join(bin, CLIName)); !os.IsNotExist(err) {
 		t.Fatal("a translocated app's link was made")
 	}
 }
