@@ -130,6 +130,15 @@ func (u updateProxy) CloseIdleConnections() {
 	}
 }
 
+// updatesOff is true in Ixio: its update check would read upstream Magpie's
+// feed and GitHub releases, whose genuinely signed builds it would accept,
+// and turn Ixio into Magpie. MAGPIE_UPDATE_FEED names a feed of its own; the
+// package's tests turn this off.
+var updatesOff = true
+
+// ErrUpdatesOff is what the update check answers in Ixio.
+var ErrUpdatesOff = errors.New("updates are off in Ixio: reinstall from tokenrelay.sh to get a newer build")
+
 // Latest asks the feed for the newest release, its notes in English.
 func Latest(ctx context.Context) (*Release, error) { return LatestIn(ctx, "") }
 
@@ -165,6 +174,9 @@ func LatestStable(ctx context.Context) (*Release, error) {
 // latestAt is channel's release ("" every version) from feed, which asks
 // for it, or from GitHub as Settings' update source says (fallback.go).
 func latestAt(ctx context.Context, feed, lang, channel string) (*Release, error) {
+	if updatesOff && os.Getenv("MAGPIE_UPDATE_FEED") == "" {
+		return nil, ErrUpdatesOff
+	}
 	if githubOnly() {
 		return githubLatest(ctx, lang, channel)
 	}
