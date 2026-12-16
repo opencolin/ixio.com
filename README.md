@@ -1,3 +1,9 @@
+# Ixio
+
+> **Ixio** is a fork of [Magpie](https://github.com/yetone/magpie) (MIT) by Token Relay. It adds AIsa and TrustedRouter as providers, AIsa's tool server, and a cloud-sandbox tool plugin (Luxor, E2B, Daytona, Docker). Everything below is Magpie's own documentation and still describes the app; the command and settings folder are still called `magpie` for now. Updates, share links and the plugin market still use upstream's services at usemagpie.ai.
+
+---
+
 <div align="center">
 
 <a href="https://usemagpie.ai"><img src="site/public/img/icon-256.png" width="112" alt="magpie"></a>

@@ -497,7 +497,7 @@ func TestMagpieWebSearchIsOptIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	i := slices.IndexFunc(list, func(m MarketServer) bool { return m.ID == searchServerName })
-	if i < 0 || !list[i].OptIn || list[i].Have != searchServerName || list[i].Title != "Magpie Web Search" {
+	if i < 0 || !list[i].OptIn || list[i].Have != searchServerName || list[i].Title != "Ixio Web Search" {
 		t.Fatalf("market: %+v", list)
 	}
 	l, err := load()
@@ -539,7 +539,7 @@ func TestMagpieImageRecognitionIsOptIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	i := slices.IndexFunc(list, func(m MarketServer) bool { return m.ID == visionServerName })
-	if i < 0 || list[i].Have != visionServerName || list[i].Title != "Magpie Image Recognition" {
+	if i < 0 || list[i].Have != visionServerName || list[i].Title != "Ixio Image Recognition" {
 		t.Fatalf("market: %+v", list)
 	}
 	l, err := load()
