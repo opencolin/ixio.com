@@ -1,0 +1,20 @@
+{
+  "name": "tools-sandbox",
+  "version": "0.1.0",
+  "description": "Run a command in a disposable cloud sandbox (Luxor, E2B, Daytona or local Docker) from any agent.",
+  "type": "module",
+  "main": "index.js",
+  "license": "MIT",
+  "keywords": ["magpie-plugin"],
+  "magpie": {
+    "name": "Sandbox",
+    "summary": "Run risky or long commands in a disposable cloud sandbox: Luxor, E2B, Daytona or local Docker."
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@opencoredev/sandbox-sdk": "*",
+    "@tenkicloud/sandbox": "^1.10.0"
+  }
+}
