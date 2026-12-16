@@ -926,6 +926,7 @@ func Remove(ctx context.Context, name string) error {
 	if err != nil {
 		return err
 	}
+	declineBundled(e.Spec) // a plugin that came with magpie stays removed
 	if !IsPath(e.Spec) {
 		// another entry of the same package (a folder's spec aside) still
 		// needs it

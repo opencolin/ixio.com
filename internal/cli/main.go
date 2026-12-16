@@ -413,6 +413,11 @@ var startUp = func() {
 	if _, err := pluginrt.Refresh(); err != nil {
 		fmt.Fprintf(os.Stderr, "magpie: plugins.yml: %v\n", err)
 	}
+	// the plugins that come with this build are on the list, unless the
+	// user removed them
+	if err := plugin.EnsureBundled(); err != nil {
+		fmt.Fprintf(os.Stderr, "magpie: bundled plugins: %v\n", err)
+	}
 	// a vendor's keys saved a provider each ("NVIDIA #001"…) are one
 	// provider with those keys, before anything lists them
 	if _, err := provider.FoldCopies(); err != nil {
