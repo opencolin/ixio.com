@@ -70,7 +70,8 @@ type place struct {
 	// magpie's own mode doesn't hold (a distro's: see ownerOnly); nil: here
 	chmod func(string) error
 	// dir is the agent's config folder when magpie keeps one of its own
-	// for it (claude-magpie's launch file, claude_launch.go); "": its own
+	// for it (claude-magpie's launch file, claude_launch.go; the launcher's
+	// Codex, codex_launch.go); "": its own
 	dir string
 	// wsl is the distro of an agent there, for one magpie runs there
 	// itself (Claude Science's daemon); nil on this machine
@@ -119,6 +120,9 @@ func (p place) getenv(k string) string {
 // (appdir.CodexHome), ~/.codex in a distro, whose variables magpie can't
 // read.
 func (p place) codexHome() string {
+	if p.dir != "" {
+		return p.dir
+	}
 	if p.spell != nil {
 		return p.join(".codex")
 	}
