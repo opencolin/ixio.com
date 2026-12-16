@@ -1,0 +1,78 @@
+internal/launcher/main_test.go
+  s_7c45f33f389bd5::t_dead30c74bc070 1-10
+internal/cli/launch_flags_test.go
+  s_7c45f33f389bd5::t_7a728373bc4213 1-18
+internal/cli/launch_cli.go
+  s_7c45f33f389bd5::t_080610b42e1e71 161,165-176
+  s_7c45f33f389bd5::t_b84dea49a855a5 278-282
+internal/agent/launch.go
+  s_7c45f33f389bd5::t_eb3000682e93f6 223
+  s_7c45f33f389bd5::t_8480b601c8364b 209-213,221-222
+internal/launcher/sandbox.go
+  s_7c45f33f389bd5::t_265c4c10f07e12 57
+  s_7c45f33f389bd5::t_8ab239b6c795a4 10
+  s_7c45f33f389bd5::t_893b1c05b13074 101
+README.md
+  s_7c45f33f389bd5::t_7e3a902d4a44b4 15
+internal/agent/launch_env_test.go
+  s_7c45f33f389bd5::t_1dbe8f87a7a118 1-29
+internal/tui/launcher.go
+  s_7c45f33f389bd5::t_a6d17c4188b9d3 332-333
+  s_7c45f33f389bd5::t_74fa04cc90588f 187-193
+  s_7c45f33f389bd5::t_db274348c23403 66-68
+  s_7c45f33f389bd5::t_aad992667b1e96 301-302,304-305
+  s_7c45f33f389bd5::t_9e3b888cd051f0 201-204,206-207,210-224,226-230
+internal/tui/launcher_pick_test.go
+  s_7c45f33f389bd5::t_7be31aedc0e38d 1-30
+  s_7c45f33f389bd5::t_eaba840ea0eaa3 31-64
+internal/launcher/luxor.go
+  s_7c45f33f389bd5::t_dd00f3b78de01f 269
+  s_7c45f33f389bd5::t_d82f5a99eac4aa 196
+  s_7c45f33f389bd5::t_4e4c1ef1c426ad 55
+  s_7c45f33f389bd5::t_09d9cdb55f54ec 14
+  s_7c45f33f389bd5::t_000dd89790cde3 138
+  s_7c45f33f389bd5::t_a56a50dd83e069 4-5,28-30,33-38,56,69-70,90-105,124-127,130-135,139,144,153-167,176-179,182-185,188,197-198,203-204,210-214,216,224,226,236-237,240-244,248-251,256-268,270-271
+  s_7c45f33f389bd5::t_40ff94f1519c5b 54,57-60
+  s_7c45f33f389bd5::t_6820dcf3036486 252-255
+internal/launcher/models.go
+  s_7c45f33f389bd5::t_f2939078cd0969 74-79,87
+  s_7c45f33f389bd5::t_3926d07ffb31e5 27-30,35-45
+  s_7c45f33f389bd5::t_269141aac63260 156-161,167-169
+  s_7c45f33f389bd5::t_f580db96337cbb 47
+  s_7c45f33f389bd5::t_1cce744f0e78db 46,182,184-186,204,209-241
+internal/cli/flags_cli.go
+  s_7c45f33f389bd5::t_f2bb558523702b 38
+internal/launcher/docker.go
+  s_7c45f33f389bd5::t_dd63285c0f2cf1 16
+  s_7c45f33f389bd5::t_43abeb110ed9fe 24
+  s_7c45f33f389bd5::t_8c58e897a35ed8 125-129
+  s_7c45f33f389bd5::t_b32f859f9b0a94 70
+  s_7c45f33f389bd5::t_09f141f7beaa62 72,76,79,85-89,91
+  s_7c45f33f389bd5::t_c45914550bacc5 273,328-344
+  s_7c45f33f389bd5::t_406321c603b0dd 350
+  s_7c45f33f389bd5::t_297911334461dc 171
+  s_7c45f33f389bd5::t_83d9c0036ed7d3 212-230,232-233,243-247,250-272
+  s_7c45f33f389bd5::t_c8357f86b7e43f 31-33
+  s_7c45f33f389bd5::t_423ae10e33671a 373-376
+internal/launcher/launcher_test.go
+  s_7c45f33f389bd5::t_696e34c9d14269 13-19
+  s_7c45f33f389bd5::t_22c54f2c38e02a 88-89
+  s_7c45f33f389bd5::t_ba2d9f1ec4189b 1-9,11-12,20-87,90-106
+  s_7c45f33f389bd5::t_c41bf936b2f775 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c909943834c87f6a730c09b49d11ef6f17fbc760",
+  "prompts": {},
+  "sessions": {
+    "s_7c45f33f389bd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4db942c6-ad5e-4eaa-a797-59961fd1a222",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": null
+    }
+  }
+}
