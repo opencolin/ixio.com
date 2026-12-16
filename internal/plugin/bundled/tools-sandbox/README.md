@@ -9,12 +9,21 @@ Providers: `luxor` (default; `tenki` is an alias), `e2b`, `daytona`, `docker` (l
 
 ## Setup
 
+Nothing to install: this plugin comes with Ixio and is on the plugin list from the first start. Turn it off or remove it like any plugin (`ixio plugin off sandbox`, `ixio plugin rm sandbox`); once removed it stays removed, and `ixio plugin add <this folder>` brings it back.
+
+Give it a key, either in your shell before starting Ixio:
+
 ```
-magpie plugin add ./community-plugins/tools-sandbox
-magpie plugin options sandbox '{"provider":"luxor","luxorApiKey":"lx_..."}'
+export LUXOR_API_KEY=lx_...
 ```
 
-Keys can also come from `LUXOR_API_KEY`, `E2B_API_KEY` and `DAYTONA_API_KEY` in the environment. Options are stored as plain JSON in Magpie's plugin settings.
+or as a plugin option (stored as plain JSON in Ixio's plugin settings):
+
+```
+ixio plugin options sandbox '{"provider":"luxor","luxorApiKey":"lx_..."}'
+```
+
+Keys can also come from `E2B_API_KEY` and `DAYTONA_API_KEY`. Local Docker needs no key: set `{"provider":"docker"}`.
 
 ## Limits
 
