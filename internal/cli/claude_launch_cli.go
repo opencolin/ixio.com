@@ -95,7 +95,7 @@ func claudeRun(args []string) error {
 	}
 	mark := agent.ClaudeLaunchBefore(home)
 	claudeLetGo()
-	runErr := claudeRunExec(bin, append([]string{"--settings", path}, args...), os.Environ())
+	runErr := claudeRunExec(bin, append([]string{"--settings", path}, args...), append(os.Environ(), agent.ClaudeLaunchEnv(path)...))
 	if err := agent.ClaudeLaunchAfter(home, mark); err != nil {
 		fmt.Fprintln(os.Stderr, "magpie: putting your settings.json's model back:", err)
 	}

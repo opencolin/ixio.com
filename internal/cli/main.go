@@ -68,12 +68,16 @@ func mainUsage() string {
 	return strings.Join(keep, "")
 }
 
-const usage = `ixio — start Claude Code on any model, and pick every agent's model
+const usage = `ixio — start an agent on any model, in a sandbox
 
   Start here:
+  ixio                            pick an agent (Claude Code, Codex, OpenCode), a model and a sandbox (this
+                                  computer, Docker, Luxor), and start; the next time Enter alone repeats it
   ixio provider add aisa <key|->  add a provider (- reads the key from stdin)
-  ixio claude run                 start Claude Code through ixio; the gateway starts by itself
-  ixio                            a terminal screen: pick each agent's model; g there starts Claude Code
+  ixio launch <agent> [--model m] [--sandbox here|docker|luxor]
+                                  the same without the screen
+  ixio claude run                 start Claude Code through ixio, here; the gateway starts by itself
+  ixio tui                        the settings pages: providers, usage, routing, sessions, the library
   The rest of this list is Magpie's, and says magpie where it means this program (ixio).
 
   magpie                          open the app: a window plus a menu bar icon
@@ -494,6 +498,10 @@ func run(args []string) error {
 	if ok, err := claudeLaunchCmd(args); ok {
 		return err
 	}
+	// ixio launch, codex run, opencode run (launch_cli.go)
+	if ok, err := launchCmd(args); ok {
+		return err
+	}
 	// what a shell's agy, or another agent's function, runs
 	// (start_cli.go): every argument after run is the agent's, --help
 	// too, and nothing is moved or started first
@@ -749,6 +757,11 @@ func run(args []string) error {
 	if len(args) == 0 {
 		if hasGUI {
 			return runOpened()
+		}
+		// ixio with no arguments: the launcher (launch_cli.go), where the old
+		// screen's pages are a key away
+		if fromTerminal() {
+			return runLauncher()
 		}
 		gateway.Serves = "tui"
 		return runTUI()

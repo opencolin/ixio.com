@@ -1,16 +1,19 @@
 # Ixio
 
-> **Ixio** is a fork of [Magpie](https://github.com/yetone/magpie) (MIT) by Token Relay. It adds AIsa and TrustedRouter as providers, AIsa's tool server, and a cloud-sandbox tool plugin (Luxor, E2B, Daytona, Docker) that is on from the first start.
+> **Ixio** is a fork of [Magpie](https://github.com/yetone/magpie) (MIT) by Token Relay. It adds the launcher above, AIsa and TrustedRouter as providers, AIsa's tool server, and a cloud-sandbox tool plugin (Luxor, E2B, Daytona, Docker) that is on from the first start.
 >
-> **What it does.** Ixio is a gateway that sits on your machine and an agent's picker: you add providers once, and it points Claude Code, Codex and the other agents at them. It does not start an agent by itself, except Claude Code:
+> **What it does.** Type `ixio` and pick an agent, a model and a sandbox; Enter starts it. Ixio is a gateway that sits on your machine, so one agent can run on any model you have connected, and the agent can run in a container or a cloud sandbox instead of on your computer.
 >
 > ```
-> ixio provider add aisa -     # add a provider (the key comes from stdin)
-> ixio claude run              # start Claude Code through Ixio; the gateway starts itself
-> ixio                         # a terminal screen to pick each agent's model; g there starts Claude Code
+> ixio provider add aisa -     # add a provider (the key comes from stdin), or press a in the launcher
+> ixio                         # pick Agent, Model and Sandbox, then Enter; next time Enter alone repeats it
+> ixio launch claude --model openrouter/google/gemini-4-neon --sandbox docker    # the same, without the screen
 > ```
 >
-> `ixio claude run` leaves your own `~/.claude/settings.json` alone, so a plain `claude` still runs on your own account.
+> **Agent:** Claude Code, Codex or OpenCode, whichever are installed, the last used first. Each starts on settings Ixio keeps for it, so your own `~/.claude`, `~/.codex` and OpenCode config stay as they are, and a plain `claude` still runs on your own account.
+> **Model:** the models of the providers and sign-ins you connected. `/` searches a provider's whole list, not only the models Ixio serves; picking one adds it.
+> **Sandbox:** *This computer*; *Docker*, where the agent runs in a container with the current folder shared (the image is built the first time); *Luxor*, where it runs in a cloud sandbox kept for the repository, in tmux, and Ctrl-b d leaves it running (needs the `luxor` CLI, `luxor login`, and a model from a provider with a key: a Claude or ChatGPT sign-in stays on this computer). E2B and Daytona are listed and not available yet.
+> `s` opens the settings pages (providers, usage, routing, sessions, the library).
 >
 > **Beside Magpie.** Everything below is Magpie's own documentation and still describes the app. Ixio keeps its settings in `~/.config/ixio`, links itself as `ixio`, serves on port 3435 (Magpie's is 3425) and installs its background service as `ixio` / `com.opencolin.ixio.serve`, so it runs beside an installed Magpie without touching it. Some help text and the Windows installer paths still say `magpie`. Updates, share links and the plugin market still use upstream's services at usemagpie.ai.
 
