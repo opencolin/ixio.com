@@ -723,6 +723,22 @@ var presets = []PresetDef{
 	{ID: "nebius", Name: "Nebius Token Factory", Short: "Nebius", Icon: "nebius", Kind: KindRelay, Catalog: "nebius",
 		Chat:    "https://api.tokenfactory.nebius.com/v1",
 		Website: "https://docs.tokenfactory.nebius.com", KeysURL: "https://tokenfactory.nebius.com/project/api-keys"},
+	// AIsa (aisa.one): one key for chat models of many makers on OpenAI's
+	// chat completions at api.aisa.one/v1, the key as Bearer; its list at
+	// /v1/models gives ids only. Its docs name no Responses or Messages
+	// endpoint, so only Chat is set. The same key opens its tool server
+	// (library.AIsaServer).
+	{ID: "aisa", Name: "AIsa", Icon: "aisa", Kind: KindRelay,
+		Chat:    "https://api.aisa.one/v1",
+		Website: "https://aisa.one", KeysURL: "https://aisa.one"},
+	// TrustedRouter (trustedrouter.com): an OpenAI-compatible router at
+	// api.trustedrouter.com/v1, the key as Bearer; its public list at
+	// /v1/models. Its docs name trustedrouter/auto as the route to start on
+	// and trustedrouter/zdr for zero-data-retention routes. No Responses or
+	// Messages endpoint is documented, so only Chat is set.
+	{ID: "trustedrouter", Name: "TrustedRouter", Icon: "trustedrouter", Kind: KindRelay,
+		Chat:    "https://api.trustedrouter.com/v1",
+		Website: "https://trustedrouter.com/docs", KeysURL: "https://trustedrouter.com"},
 	// Synthetic (dev.synthetic.new/docs/api/overview): open-weights models
 	// hosted on Synthetic's own infrastructure, OpenAI-compatible chat
 	// completions and /models at /openai/v1 and Anthropic-compatible
