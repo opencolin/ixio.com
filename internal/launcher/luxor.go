@@ -1,15 +1,17 @@
 package launcher
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 
 	"github.com/yetone/magpie/internal/agent"
+	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/proc"
 	"github.com/yetone/magpie/internal/provider"
 )
@@ -23,15 +25,17 @@ import (
 // and picking the same again re-attaches, waking the sandbox first if Luxor
 // paused it. What the agent runs on is the one provider picked, copied into
 // the sandbox as its providers.json (written from a file of this computer's,
-// never on a command line), and an ixio of the same version started there:
-// the gateway is inside the sandbox, as this computer's can't be reached.
+// never on a command line, and only after what is installed there has been
+// installed), and an ixio of the same version started there: the gateway is
+// inside the sandbox, as this computer's can't be reached.
 
 const (
-	luxorHome    = "/home/tenki"
-	luxorWorkDir = luxorHome + "/work"
-	luxorTag     = "ixio"
-	luxorTmux    = "ixio"
-	luxorMaxRun  = "2h"
+	// luxorHome is the home of the sandbox's user when the sandbox doesn't say
+	// (guestHome): `luxor sandbox ssh` is that user, tenki, by default
+	luxorHome   = "/home/tenki"
+	luxorTag    = "ixio"
+	luxorTmux   = "ixio"
+	luxorMaxRun = "2h"
 	// releases is where a sandbox gets ixio from
 	releases = "https://github.com/opencolin/magpie/releases/download"
 )
@@ -47,7 +51,13 @@ type LuxorOpts struct {
 	Attach func(bin string, args []string) error
 }
 
-var releaseVersion = regexp.MustCompile(`^\d+\.\d+\.\d+([-.][0-9A-Za-z.]+)?$`)
+var releaseVersion = lazyre.New(`^\d+\.\d+\.\d+([-.][0-9A-Za-z.]+)?$`)
+
+// guestPath is a line that is a folder of the sandbox, and nothing else.
+var guestPath = lazyre.New(`^/[A-Za-z0-9._/-]+$`)
+
+// slugBad is what a sandbox's name leaves out of a project's.
+var slugBad = lazyre.New(`[^a-z0-9]+`)
 
 // StartLuxor makes or wakes the sandbox for the agent in this folder,
 // prepares it, and attaches this terminal to the agent running in it.
@@ -56,8 +66,8 @@ func StartLuxor(o LuxorOpts) error {
 	if cli == "" {
 		return errors.New("the luxor CLI isn't installed: " + LuxorDocs)
 	}
-	if o.Model.Account {
-		return fmt.Errorf("%s is on a sign-in, which stays on this computer", o.Model.Label)
+	if why := o.Model.RemoteRefusal(); why != "" {
+		return errors.New(why)
 	}
 	if !releaseVersion.MatchString(o.Version) {
 		return fmt.Errorf("this ixio (%s) is not a release, so a sandbox has none to install: start in a sandbox from a released ixio", o.Version)
@@ -75,6 +85,22 @@ func StartLuxor(o LuxorOpts) error {
 		fmt.Fprintln(o.Out, "ixio: this folder has no git origin, so the sandbox starts with an empty work folder (it clones your pushed state)")
 	} else {
 		fmt.Fprintf(o.Out, "ixio: the sandbox clones %s%s; local uncommitted changes are NOT included\n", repo, branchNote(branch))
+	}
+
+	// the one provider, from a file of ours that only this user can read: made
+	// first, so a provider that can't be copied leaves no sandbox behind
+	body, err := provider.ExportFor(o.Model.ProviderID)
+	if err != nil {
+		return err
+	}
+	tmp, err := os.MkdirTemp("", "ixio-luxor-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	local := filepath.Join(tmp, "providers.json")
+	if err := os.WriteFile(local, body, 0o600); err != nil {
+		return err
 	}
 
 	name := SandboxName(o.Kind.ID, repo, dir)
@@ -95,39 +121,48 @@ func StartLuxor(o LuxorOpts) error {
 		}
 	}
 
-	// the one provider, from a file of ours that only this user can read
-	body, err := provider.ExportFor(o.Model.ProviderID)
-	if err != nil {
-		return err
-	}
-	tmp, err := os.MkdirTemp("", "ixio-luxor-")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(tmp)
-	local := filepath.Join(tmp, "providers.json")
-	if err := os.WriteFile(local, body, 0o600); err != nil {
-		return err
-	}
-	if err := lx("sandbox", "exec", "--session", name, "-c", "mkdir -p ~/.config/ixio && chmod 700 ~/.config/ixio"); err != nil {
+	home := guestHome(cli, name)
+	work := home + "/work"
+	conf := home + "/.config/ixio"
+	if err := lx("sandbox", "exec", "--session", name, "-c", "mkdir -p "+sq(conf)+" && chmod 700 "+sq(conf)); err != nil {
 		return fmt.Errorf("the sandbox doesn't answer: %w", err)
 	}
-	if err := lx("sandbox", "write", "--session", name, "--path", luxorHome+"/.config/ixio/providers.json", "--data-file", local); err != nil {
+	// what is installed from the network comes first, while no key is in the
+	// sandbox yet
+	if err := lx("sandbox", "exec", "--session", name, "--stream", "-c", install(o, repo, branch, work)); err != nil {
+		return fmt.Errorf("preparing the sandbox failed (it was kept: `luxor sandbox ssh %s` to look): %w", name, err)
+	}
+	if err := lx("sandbox", "write", "--session", name, "--path", conf+"/providers.json", "--data-file", local); err != nil {
 		return fmt.Errorf("copying %s into the sandbox failed: %w", o.Model.ProviderName, err)
 	}
-	if err := lx("sandbox", "exec", "--session", name, "--stream", "-c", "chmod 600 ~/.config/ixio/providers.json && "+bootstrap(o, repo, branch)); err != nil {
-		return fmt.Errorf("preparing the sandbox failed (it was kept: `luxor sandbox ssh %s` to look): %w", name, err)
+	if err := lx("sandbox", "exec", "--session", name, "--stream", "-c", start(o, work, conf+"/providers.json")); err != nil {
+		return fmt.Errorf("starting %s in the sandbox failed (it was kept: `luxor sandbox ssh %s` to look): %w", o.Kind.Name, name, err)
 	}
 
 	fmt.Fprintf(o.Out, "ixio: attaching to %s. Detach with Ctrl-b d: the agent keeps running.\n", name)
 	// if the agent has exited, fall back to a shell in the work folder
-	remote := `tmux attach -t =` + luxorTmux + ` || { cd ` + luxorWorkDir + ` 2>/dev/null; exec "$SHELL" -l; }`
+	remote := `tmux attach -t =` + luxorTmux + ` || { cd ` + sq(work) + ` 2>/dev/null; exec "$SHELL" -l; }`
 	attachErr := o.Attach(cli, []string{"sandbox", "ssh", name, "--", "-t", remote})
 	fmt.Fprintf(o.Out, "\nixio: left %s; it is still running on Luxor and pauses by itself after two hours.\n"+
 		"  Re-attach:  run ixio and pick the same again\n"+
 		"  Pause now:  luxor sandbox pause %s\n"+
 		"  Remove:     luxor sandbox rm %s\n", name, name, name)
 	return attachErr
+}
+
+// guestHome is the home folder of the sandbox's user, as the sandbox says it:
+// luxorHome when it doesn't answer with a folder.
+func guestHome(cli, name string) string {
+	out, err := proc.Command(cli, "sandbox", "exec", "--session", name, "-c", `printf '%s\n' "$HOME"`).Output()
+	if err != nil {
+		return luxorHome
+	}
+	for _, l := range strings.Split(string(out), "\n") {
+		if l = strings.TrimSpace(l); guestPath.MatchString(l) {
+			return strings.TrimRight(l, "/")
+		}
+	}
+	return luxorHome
 }
 
 func branchNote(b string) string {
@@ -138,11 +173,19 @@ func branchNote(b string) string {
 }
 
 // SandboxName is a stable name for one agent on one repository, so the same
-// choice finds the same sandbox: ixio-claude-nemocode.
+// choice finds the same sandbox: ixio-claude-nemocode-3fa2c1. The end is a
+// hash of the whole repository address (of the folder, with no repository), so
+// two projects whose names are alike or are cut short the same don't share
+// a sandbox.
 func SandboxName(agentID, repo, dir string) string {
 	base := filepath.Base(dir)
+	id := dir
+	if abs, err := filepath.Abs(dir); err == nil {
+		id = abs
+	}
 	if repo != "" {
 		r := strings.TrimSuffix(strings.TrimRight(repo, "/"), ".git")
+		id = strings.ToLower(r)
 		if i := strings.LastIndexAny(r, "/:"); i >= 0 {
 			r = r[i+1:]
 		}
@@ -150,25 +193,66 @@ func SandboxName(agentID, repo, dir string) string {
 			base = r
 		}
 	}
-	slug := strings.Trim(regexp.MustCompile(`[^a-z0-9]+`).ReplaceAllString(strings.ToLower(base), "-"), "-")
-	if len(slug) > 40 {
-		slug = slug[:40]
+	slug := strings.Trim(slugBad.ReplaceAllString(strings.ToLower(base), "-"), "-")
+	if len(slug) > 32 {
+		slug = strings.TrimRight(slug[:32], "-")
 	}
 	if slug == "" {
 		slug = "work"
 	}
-	return "ixio-" + agentID + "-" + slug
+	sum := sha256.Sum256([]byte(id))
+	return "ixio-" + agentID + "-" + slug + "-" + hex.EncodeToString(sum[:])[:6]
 }
 
 // sq quotes s for a shell.
 func sq(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
 
-// bootstrap is the script that prepares the sandbox and leaves the agent
-// running in tmux. Every step is guarded, so running it again against the
-// same sandbox (a re-attach, or after a resume) changes nothing: tools are
-// installed once, the repository is cloned once, and an agent that is
+// install is the script that prepares the sandbox: its tools, ixio of this
+// version, the agent, and the repository. Every step is guarded, so running it
+// again against the same sandbox (a re-attach, or after a resume) changes
+// nothing: tools are installed once, and the repository is cloned once.
+func install(o LuxorOpts, repo, branch, work string) string {
+	k := o.Kind
+	clone := "mkdir -p " + sq(work)
+	if repo != "" {
+		b := ""
+		if branch != "" {
+			b = "-b " + sq(branch) + " "
+		}
+		// `--` before the URL: quoting stops shell injection, but not git's
+		// own option parsing (a hostile checkout's origin could be --upload-pack=…)
+		clone = "[ -d " + sq(work+"/.git") + " ] || git clone " + b + "-- " + sq(repo) + " " + sq(work)
+	}
+	rel := releases + "/v" + o.Version
+	return strings.Join([]string{
+		"set -eu",
+		"export DEBIAN_FRONTEND=noninteractive",
+		`export PATH="$HOME/.local/bin:$PATH"`,
+		`SUDO=""; if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then SUDO="sudo -n"; fi`,
+		"command -v curl >/dev/null 2>&1 || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq curl ca-certificates; }",
+		"command -v git >/dev/null 2>&1 || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq git; }",
+		"command -v tmux >/dev/null 2>&1 || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq tmux; }",
+		"command -v npm >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_22.x | $SUDO bash - >/dev/null && $SUDO apt-get install -y -qq nodejs; }",
+		// ixio, of the version that asked for this sandbox, checked against the
+		// checksums the release carries before it is unpacked
+		`if [ "$(ixio --version 2>/dev/null | awk '{print $2}')" != ` + sq(o.Version) + ` ]; then`,
+		`  case "$(uname -m)" in x86_64|amd64) A=amd64;; *) A=arm64;; esac`,
+		`  F="ixio-linux-$A.tar.gz"; T="$(mktemp -d)"`,
+		`  curl -fsSL -o "$T/$F" ` + sq(rel+"/") + `"$F"`,
+		`  curl -fsSL -o "$T/SHA256SUMS" ` + sq(rel+"/SHA256SUMS"),
+		`  (cd "$T" && grep " $F\$" SHA256SUMS | sha256sum -c - >/dev/null) || { echo "ixio: $F doesn't match the checksum in the release" >&2; exit 1; }`,
+		`  mkdir -p "$HOME/.local/bin" && tar xz -C "$HOME/.local/bin" -f "$T/$F" ixio && rm -rf "$T"`,
+		"fi",
+		"command -v " + k.Bin + " >/dev/null 2>&1 || $SUDO npm install -g " + npmPackage[k.ID],
+		clone,
+		"echo ixio-installed",
+	}, "\n")
+}
+
+// start is the script that makes the key's file private to its user, and
+// leaves the agent running in tmux, in the work folder; an agent that is
 // running is left alone.
-func bootstrap(o LuxorOpts, repo, branch string) string {
+func start(o LuxorOpts, work, keyFile string) string {
 	k := o.Kind
 	launch := "ixio launch " + k.ID + " --sandbox here"
 	if o.Model.Ref != "" {
@@ -180,34 +264,11 @@ func bootstrap(o LuxorOpts, repo, branch string) string {
 			launch += " " + sq(a)
 		}
 	}
-	clone := "mkdir -p " + luxorWorkDir
-	if repo != "" {
-		b := ""
-		if branch != "" {
-			b = "-b " + sq(branch) + " "
-		}
-		// `--` before the URL: quoting stops shell injection, but not git's
-		// own option parsing (a hostile checkout's origin could be --upload-pack=…)
-		clone = "[ -d " + luxorWorkDir + "/.git ] || git clone " + b + "-- " + sq(repo) + " " + luxorWorkDir
-	}
 	return strings.Join([]string{
 		"set -eu",
-		"export DEBIAN_FRONTEND=noninteractive",
+		"chmod 600 " + sq(keyFile),
 		`export PATH="$HOME/.local/bin:$PATH"`,
-		`SUDO=""; if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then SUDO="sudo -n"; fi`,
-		"command -v curl >/dev/null 2>&1 || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq curl ca-certificates; }",
-		"command -v git >/dev/null 2>&1 || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq git; }",
-		"command -v tmux >/dev/null 2>&1 || { $SUDO apt-get update -qq && $SUDO apt-get install -y -qq tmux; }",
-		"command -v npm >/dev/null 2>&1 || { curl -fsSL https://deb.nodesource.com/setup_22.x | $SUDO bash - >/dev/null && $SUDO apt-get install -y -qq nodejs; }",
-		// ixio, of the version that asked for this sandbox
-		`if [ "$(ixio --version 2>/dev/null | awk '{print $2}')" != ` + sq(o.Version) + ` ]; then`,
-		`  case "$(uname -m)" in x86_64|amd64) A=amd64;; *) A=arm64;; esac`,
-		`  mkdir -p "$HOME/.local/bin"`,
-		`  curl -fsSL ` + sq(releases+"/v"+o.Version+"/ixio-linux-") + `"$A".tar.gz | tar xz -C "$HOME/.local/bin" ixio`,
-		"fi",
-		"command -v " + k.Bin + " >/dev/null 2>&1 || $SUDO npm install -g " + npmPackage[k.ID],
-		clone,
-		"cd " + luxorWorkDir,
+		"cd " + sq(work),
 		// the tmux server inherits this shell's environment (PATH)
 		"tmux has-session -t =" + luxorTmux + " 2>/dev/null || tmux new-session -d -s " + luxorTmux + " " + sq(launch),
 		"echo ixio-session-ready",

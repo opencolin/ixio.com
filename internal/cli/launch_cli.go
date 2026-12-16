@@ -158,19 +158,25 @@ func runChoice(c launcher.Choice) error {
 		}
 	}
 	{
-		var added bool
-		var err error
-		row, added, err = launcher.Resolve(c.Agent, c.Model)
+		row0, serve, err := launcher.Find(c.Agent, c.Model)
 		if err != nil {
 			return err
 		}
-		if added {
+		// refused before anything is changed: a model of a provider's whole
+		// list is added to what ixio serves only for a start that goes on
+		if sb, _ := launcher.SandboxOf(c.Sandbox); sb.Remote {
+			if why := row0.RemoteRefusal(); why != "" {
+				return errors.New(why)
+			}
+		}
+		row = row0
+		if serve {
+			if row, err = launcher.Serve(c.Agent, row0); err != nil {
+				return err
+			}
 			fmt.Fprintf(os.Stderr, "ixio: added %s to %s's models\n", row.Label, row.ProviderName)
 		}
 		c.Model = row.Ref
-	}
-	if sb, _ := launcher.SandboxOf(c.Sandbox); sb.Remote && row.Account {
-		return fmt.Errorf("%s is on a sign-in, which stays on this computer: pick another model, or This computer or Docker", row.Label)
 	}
 	if err := launcher.Remember(c, time.Now()); err != nil {
 		fmt.Fprintln(os.Stderr, "ixio: not remembering this choice:", err)
@@ -269,6 +275,11 @@ flags:
 			rest = rest[1:]
 			break flags
 		default:
+			if strings.HasPrefix(name, "-") {
+				// a misspelled option would otherwise go to the agent, with
+				// everything after it
+				return true, fmt.Errorf("ixio launch: unknown option %s (options for %s itself go after --)", name, kind.Name)
+			}
 			break flags
 		}
 	}

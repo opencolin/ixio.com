@@ -63,6 +63,9 @@ type launcherModel struct {
 	focus launchPane
 	cur   [3]int
 	mode  launchMode
+	// sbMoved: the Sandbox cursor was moved by the user, so the sandboxes read
+	// in the background don't put it back on the last start's
+	sbMoved bool
 
 	find   textinput.Model
 	found  []launcher.ModelRow
@@ -181,8 +184,13 @@ func (m launcherModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case sandboxesMsg:
 		was := m.sandbox().ID
 		m.sandboxes, m.checking = msg, false
-		// the last start's sandbox, when it is ready; else the one under the cursor stays
-		for _, want := range []string{m.st.Sandbox, was} {
+		// the last start's sandbox, when it is ready; else the one under the
+		// cursor stays, and stays when the user moved the cursor meanwhile
+		wants := []string{m.st.Sandbox, was}
+		if m.sbMoved {
+			wants = []string{was}
+		}
+		for _, want := range wants {
 			if i := slices.IndexFunc(m.sandboxes, func(s launcher.Sandbox) bool { return s.ID == want && s.Ready }); i >= 0 {
 				m.cur[paneSandbox] = i
 				break
@@ -190,15 +198,36 @@ func (m launcherModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	case modelsMsg:
-		// an account's list came in: the models as they are now
-		keep := ""
+		// an account's list came in: the models as they are now, the row under
+		// the cursor kept under it, in the list the cursor is in (the served
+		// models, or the ones found while searching)
+		var keep *launcher.ModelRow
 		if r := m.model(); r != nil {
-			keep = r.Ref
+			c := *r // loadModels makes a new list: this is not a place in it
+			keep = &c
 		}
 		m.loadModels(false)
-		for i, r := range m.models {
-			if r.Ref == keep {
+		if m.mode == launchFind {
+			// the search goes on over the lists as they are now
+			m.catalogue, m.hasCat = launcher.Catalogue(m.models), true
+			m.before = clamp(m.before, len(m.models))
+			m.cur[paneModel] = 0
+			m.refind()
+			if keep != nil {
+				if i := slices.IndexFunc(m.found, func(x launcher.ModelRow) bool { return x.Ref == keep.Ref }); i >= 0 {
+					m.cur[paneModel] = i
+				}
+			}
+			return m, nil
+		}
+		if keep != nil {
+			if i := slices.IndexFunc(m.models, func(x launcher.ModelRow) bool { return x.Ref == keep.Ref }); i >= 0 {
 				m.cur[paneModel] = i
+			} else if !keep.Added {
+				// a model picked from a provider's whole list, not served yet,
+				// stays the pick
+				m.models = append([]launcher.ModelRow{*keep}, m.models...)
+				m.cur[paneModel] = 0
 			}
 		}
 		return m, nil
@@ -269,8 +298,11 @@ func (m *launcherModel) move(n int) {
 		return
 	}
 	m.cur[m.focus] = i
-	if m.focus == paneAgent {
+	switch m.focus {
+	case paneAgent:
 		m.loadModels(true)
+	case paneSandbox:
+		m.sbMoved = true
 	}
 }
 
@@ -297,8 +329,8 @@ func (m launcherModel) start() (tea.Model, tea.Cmd) {
 	case !sb.Ready:
 		m.say(sb.Name+" isn't ready: "+sb.Needs, false)
 		return m, nil
-	case sb.Remote && r.Account:
-		m.say(r.Label+" is on a sign-in, which stays on this computer: pick another model, or This computer or Docker", false)
+	case sb.Remote && r.RemoteRefusal() != "":
+		m.say(r.RemoteRefusal(), false)
 		return m, nil
 	}
 	m.result = LauncherResult{Start: true, Choice: launcher.Choice{Agent: a.ID, Model: r.Ref, Sandbox: sb.ID}}

@@ -4,10 +4,10 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"time"
 
+	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/proc"
 )
 
@@ -54,7 +54,7 @@ func SandboxOf(id string) (Sandbox, bool) {
 	case "docker":
 		ok, needs := dockerProbe()
 		return Sandbox{ID: "docker", Name: "Docker", Ready: ok, Needs: needs,
-			Note: "Runs in a container. This folder is shared with it; nothing else on this computer is."}, true
+			Note: "Runs in a container. Only this folder's files are shared with it; it can still reach services on this computer's network."}, true
 	case "luxor":
 		ok, needs := luxorProbe()
 		return Sandbox{ID: "luxor", Name: "Luxor", Ready: ok, Needs: needs, Remote: true,
@@ -98,7 +98,7 @@ func LuxorCLI() string {
 }
 
 // luxorLogin is the line `luxor login` saves its token in.
-var luxorLogin = regexp.MustCompile(`(?m)^auth_token:\s*["']?([^"'\s#]+)["']?\s*$`)
+var luxorLogin = lazyre.New(`(?m)^auth_token:\s*["']?([^"'\s#]+)["']?\s*$`)
 
 // luxorSignedIn says there is a Luxor credential: in the environment, as the
 // Luxor SDK reads it, or the login `luxor login` saved.

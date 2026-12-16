@@ -24,8 +24,25 @@ type ModelRow struct {
 	// Account: it is served on a sign-in (a Claude or ChatGPT account),
 	// which stays on this computer: a sandbox beyond it has no such model.
 	Account bool
+	// Group: a routing group (auto/<model>, group/<id>), which ixio's own
+	// gateway splits across the providers it names: it runs on this
+	// computer, and has no provider of its own to copy to a sandbox.
+	Group bool
 	// Now: the agent's settings of ixio's are on it now
 	Now bool
+}
+
+// RemoteRefusal says why the model can't start in a sandbox on another
+// computer, "" when it can: a sign-in and a routing group both stay with the
+// gateway on this one.
+func (m ModelRow) RemoteRefusal() string {
+	switch {
+	case m.Group:
+		return m.Label + " is a routing group, which runs through this computer's gateway: pick one provider's model, or This computer or Docker"
+	case m.Account:
+		return m.Label + " is on a sign-in, which stays on this computer: pick another model, or This computer or Docker"
+	}
+	return ""
 }
 
 // homeDir is the user's home folder.
@@ -54,6 +71,12 @@ func Models(agentID string) ([]ModelRow, error) {
 	out := make([]ModelRow, 0, len(lms))
 	for _, m := range lms {
 		pid, _ := SplitRef(m.Ref)
+		// what comes before the slash of a routing group's ref (auto/…,
+		// group/…) is not a provider
+		group := provider.IsGroupRef(m.Ref)
+		if group {
+			pid = ""
+		}
 		p := byID[pid]
 		name := p.Name
 		if name == "" {
@@ -61,7 +84,7 @@ func Models(agentID string) ([]ModelRow, error) {
 		}
 		out = append(out, ModelRow{
 			Ref: m.Ref, Value: m.Value, Label: m.Label, ProviderID: pid, ProviderName: name,
-			Added: true, Account: p.Account != nil, Now: m.Now,
+			Added: true, Account: p.Account != nil, Group: group, Now: m.Now,
 		})
 	}
 	return out, nil
@@ -130,12 +153,20 @@ func Expose(ref string) (bool, error) {
 		for _, m := range p.Exposed() {
 			picks = append(picks, m.ID)
 		}
+		if len(picks) == 0 && !p.ServesNone() {
+			// nothing is exposed because every model it served left its list a
+			// short while ago and it waits for one to come back: one pick now
+			// would end that wait with a provider of this one model
+			return false, fmt.Errorf("%s is waiting for the models it served to come back to its list: try again in a while, or pick with `ixio provider models %s`", p.Name, pid)
+		}
 	}
 	if !slices.Contains(picks, id) {
 		picks = append(picks, id)
 	}
 	p.Models, p.NoModels, p.BestInFamily, p.FreeOnly = picks, false, false, false
-	if err := provider.Save(*p); err != nil {
+	// SavePicks, as `ixio provider models` and the screen's ticks save them:
+	// the picks are kept with the list they were picked from
+	if err := provider.SavePicks(*p); err != nil {
 		return false, err
 	}
 	saved := *p
@@ -148,11 +179,11 @@ func Expose(ref string) (bool, error) {
 	return true, nil
 }
 
-// Resolve is the model of agentID that name means: one served now by its
+// Find is the model of agentID that name means: one served now by its
 // catalog ref, the agent's own spelling of it or its label, else one of a
-// provider's whole list by its ref, which is added to what magpie serves.
-// added says the last happened.
-func Resolve(agentID, name string) (row ModelRow, added bool, err error) {
+// provider's whole list by its ref. serve says it is the last: magpie doesn't
+// serve it yet, and Serve makes it so. Find changes nothing.
+func Find(agentID, name string) (row ModelRow, serve bool, err error) {
 	have, err := Models(agentID)
 	if err != nil {
 		return ModelRow{}, false, err
@@ -170,20 +201,41 @@ func Resolve(agentID, name string) (row ModelRow, added bool, err error) {
 	}
 	for _, m := range Catalogue(have) {
 		if strings.EqualFold(m.Ref, name) {
-			if _, err := Expose(m.Ref); err != nil {
-				return ModelRow{}, false, err
-			}
-			again, err := Models(agentID)
-			if err != nil {
-				return ModelRow{}, false, err
-			}
-			for _, a := range again {
-				if a.Ref == m.Ref {
-					return a, true, nil
-				}
-			}
-			return ModelRow{}, false, fmt.Errorf("%s is added to %s's models, but %s doesn't list it", m.Ref, m.ProviderName, agent.LaunchName(agentID))
+			return m, true, nil
 		}
 	}
 	return ModelRow{}, false, fmt.Errorf("%s isn't a model ixio serves: `ixio models` lists them", name)
+}
+
+// Serve adds a model of a provider's whole list (Find's, with serve) to what
+// magpie serves, as `ixio provider models <provider> +<model>` does, and
+// answers it as agentID has it now.
+func Serve(agentID string, m ModelRow) (ModelRow, error) {
+	if _, err := Expose(m.Ref); err != nil {
+		return ModelRow{}, err
+	}
+	again, err := Models(agentID)
+	if err != nil {
+		return ModelRow{}, err
+	}
+	for _, a := range again {
+		if a.Ref == m.Ref {
+			return a, nil
+		}
+	}
+	return ModelRow{}, fmt.Errorf("%s is added to %s's models, but %s doesn't list it", m.Ref, m.ProviderName, agent.LaunchName(agentID))
+}
+
+// Resolve is Find, and Serve for a model that isn't served yet. added says
+// the last happened.
+func Resolve(agentID, name string) (row ModelRow, added bool, err error) {
+	row, serve, err := Find(agentID, name)
+	if err != nil || !serve {
+		return row, false, err
+	}
+	row, err = Serve(agentID, row)
+	if err != nil {
+		return ModelRow{}, false, err
+	}
+	return row, true, nil
 }

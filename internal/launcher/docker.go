@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 
@@ -20,14 +21,16 @@ import (
 
 	"github.com/yetone/magpie/internal/agent"
 	"github.com/yetone/magpie/internal/appdir"
+	"github.com/yetone/magpie/internal/lazyre"
 	"github.com/yetone/magpie/internal/proc"
 )
 
 // The Docker sandbox runs the agent itself in a container, with this
 // computer's terminal attached: the agent's own program from an image ixio
 // builds once (node, git and the agent's npm package), the folder the start
-// is in shared as /work, and the gateway reached through the host. Nothing
-// else on this computer is in the container: the agent's settings are ixio's
+// is in shared as /work, and the gateway reached through the host. No other
+// file of this computer is in the container (its network is this computer's,
+// though: see hostName). The agent's settings are ixio's
 // own copy of the launch settings with the gateway's address changed, in a
 // folder made for the start and removed after it, and the agent's own home
 // in the container is a volume of ixio's per agent (ixio-home-<agent>), so
@@ -64,24 +67,28 @@ func DockerImage(kind, version string) string {
 	return "ixio-agent-" + kind + ":" + hex.EncodeToString(sum[:])[:10]
 }
 
-var semver = regexp.MustCompile(`\d+\.\d+\.\d+`)
+var semver = lazyre.New(`\d+\.\d+\.\d+`)
 
-// hostVersion is the version of the agent installed on this computer, "" when
+// hostVersion is the version of the agent installed on this computer, or why
 // it can't be told. The container runs that version: ixio wrote the agent's
 // settings for it (an OpenCode newer than the one they were written for
 // didn't find the model in them).
-func hostVersion(kind agent.LaunchKind) string {
+func hostVersion(kind agent.LaunchKind) (string, error) {
 	bin := FindBin(kind)
 	if bin == "" {
-		return ""
+		return "", fmt.Errorf("%s isn't installed here", kind.Name)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	out, err := proc.CommandContext(ctx, bin, "--version").Output()
 	if err != nil {
-		return ""
+		return "", err
 	}
-	return semver.FindString(string(out))
+	v := semver.FindString(string(out))
+	if v == "" {
+		return "", errors.New("its --version has no version in it")
+	}
+	return v, nil
 }
 
 // DockerPlan is what a start in Docker runs.
@@ -115,7 +122,11 @@ func PrepareDocker(kind agent.LaunchKind, plan agent.LaunchPlan, c Choice, gw st
 	if err != nil {
 		return DockerPlan{}, errors.New("Docker isn't installed: install Docker Desktop, Colima or OrbStack and start it")
 	}
-	version, err := ensureImage(bin, kind, hostVersion(kind), out)
+	want, why := hostVersion(kind)
+	if why != nil {
+		fmt.Fprintf(out, "ixio: can't tell which version of %s is installed here (%v), so the container gets the newest: if it doesn't find the model, update %s here and start again\n", kind.Name, why, kind.Name)
+	}
+	version, err := ensureImage(bin, kind, want, out)
 	if err != nil {
 		return DockerPlan{}, err
 	}
@@ -157,6 +168,7 @@ func PrepareDocker(kind agent.LaunchKind, plan agent.LaunchPlan, c Choice, gw st
 	args = append(args, "--name", fmt.Sprintf("ixio-%s-%d", kind.ID, os.Getpid()))
 	if runtime.GOOS == "linux" {
 		args = append(args, "--network", "host", "-u", fmt.Sprintf("%d:%d", os.Getuid(), os.Getgid()))
+		fmt.Fprintln(out, "ixio: on Linux the container shares this computer's network, so the agent can reach what listens on localhost (a database, a dev server), not only ixio's gateway")
 	} else {
 		args = append(args, "--add-host", "host.docker.internal:host-gateway")
 	}
@@ -197,8 +209,28 @@ func secret(k string) bool {
 	return strings.Contains(k, "TOKEN") || strings.Contains(k, "KEY")
 }
 
+// systemDirs are folders of the system itself: one is refused as the shared
+// folder, and so is a folder that holds one (/ holds them all).
+var systemDirs = []string{"/bin", "/sbin", "/usr", "/var", "/lib", "/lib32", "/lib64", "/boot", "/dev", "/proc", "/sys",
+	"/etc", "/root", "/home", "/Users", "/System", "/Library", "/Applications", "/Volumes", "/private", "/private/var",
+	"/private/tmp", "/tmp", "/mnt", "/media", "/opt", "/srv"}
+
+// systemTrees are refused with everything in them.
+var systemTrees = []string{"/etc", "/boot", "/dev", "/proc", "/sys", "/System", "/private/etc"}
+
+// homeSecrets are the folders of a home where keys and settings are kept: one,
+// and anything in one, is refused as the shared folder.
+var homeSecrets = []string{".ssh", ".aws", ".azure", ".config", ".docker", ".gnupg", ".kube", ".password-store",
+	".claude", ".codex", ".terraform.d", ".oci"}
+
+// holds says folder is dir or is inside it.
+func holds(dir, folder string) bool {
+	return folder == dir || dir != "/" && strings.HasPrefix(folder, strings.TrimSuffix(dir, "/")+"/")
+}
+
 // shareableDir is dir as the container is given it, refused for the folders
-// whose sharing would be the whole computer.
+// whose sharing would be the whole computer, a system folder, or the folders
+// where keys are kept.
 func shareableDir(dir string) (string, error) {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
@@ -208,8 +240,36 @@ func shareableDir(dir string) (string, error) {
 		abs = real
 	}
 	home, _ := os.UserHomeDir()
-	if abs == string(filepath.Separator) || home != "" && abs == home {
+	if real, err := filepath.EvalSymlinks(home); err == nil {
+		home = real
+	}
+	sep := string(filepath.Separator)
+	if abs == sep || home != "" && abs == home {
 		return "", fmt.Errorf("Docker would be given all of %s: start from a project folder instead", abs)
+	}
+	for _, d := range systemDirs {
+		if holds(abs, d) {
+			return "", fmt.Errorf("Docker would be given %s, which is or holds a folder of the system: start from a project folder instead", abs)
+		}
+	}
+	for _, d := range systemTrees {
+		if holds(d, abs) {
+			return "", fmt.Errorf("Docker would be given %s, a folder of the system: start from a project folder instead", abs)
+		}
+	}
+	if home != "" && holds(home, abs) {
+		first, _, _ := strings.Cut(strings.TrimPrefix(abs, home+sep), sep)
+		if slices.Contains(homeSecrets, first) {
+			return "", fmt.Errorf("Docker would be given %s, where your settings and keys are kept: start from a project folder instead", abs)
+		}
+	}
+	if cfg := appdir.Config(); cfg != "" {
+		if real, err := filepath.EvalSymlinks(cfg); err == nil {
+			cfg = real
+		}
+		if holds(abs, cfg) || holds(cfg, abs) {
+			return "", fmt.Errorf("Docker would be given %s, where ixio keeps your provider keys: start from a project folder instead", abs)
+		}
 	}
 	return abs, nil
 }
@@ -265,20 +325,29 @@ func buildImage(bin string, kind agent.LaunchKind, version string) error {
 	return nil
 }
 
+// gatewayRewriter answers a function that changes the gateway's address in
+// settings (its host, or 127.0.0.1 or localhost, with its port) to reach, the
+// address as the container reaches it. It changes whole addresses only: not
+// the end or the start of a longer name or number, which is some other
+// service's.
+func gatewayRewriter(gw, reach string) func([]byte) []byte {
+	host, port := "127.0.0.1", "80"
+	if u, err := url.Parse(gw); err == nil && u.Hostname() != "" {
+		host = u.Hostname()
+		if u.Port() != "" {
+			port = u.Port()
+		}
+	}
+	re := regexp.MustCompile(`(^|[^A-Za-z0-9._-])(?:` + regexp.QuoteMeta(host) + `|127\.0\.0\.1|localhost):` + regexp.QuoteMeta(port) + `\b`)
+	return func(b []byte) []byte { return re.ReplaceAll(b, []byte("${1}"+reach)) }
+}
+
 // stage puts the settings the container reads in tmp, made from the launch
 // settings with the gateway's address as the container reaches it, and
 // answers the shell script that starts the agent there and the environment
 // it is given.
 func stage(kind agent.LaunchKind, plan agent.LaunchPlan, tmp, gw, reach string) (script string, env []string, err error) {
-	u, _ := url.Parse(gw)
-	local := []string{u.Host, "127.0.0.1:" + u.Port(), "localhost:" + u.Port()}
-	toContainer := func(b []byte) []byte {
-		s := string(b)
-		for _, l := range local {
-			s = strings.ReplaceAll(s, l, reach)
-		}
-		return []byte(s)
-	}
+	toContainer := gatewayRewriter(gw, reach)
 	copyFile := func(from, to string, rewrite func([]byte) []byte) error {
 		b, err := os.ReadFile(from)
 		if err != nil {
@@ -301,6 +370,10 @@ func stage(kind agent.LaunchKind, plan agent.LaunchPlan, tmp, gw, reach string) 
 			return "", nil, err
 		}
 		for _, kv := range plan.Env {
+			if strings.HasSuffix(kv, "=") {
+				// a blank for this computer's shell: the container has none of it
+				continue
+			}
 			env = append(env, string(toContainer([]byte(kv))))
 		}
 		// the first start: no onboarding screens (the trust question for /work is still asked)
