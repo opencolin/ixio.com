@@ -1,0 +1,53 @@
+internal/launcher/docker.go
+  s_7c45f33f389bd5::t_c234fc06967c39 1-276
+  s_7c45f33f389bd5::t_90af7458d1d308 277-342
+internal/tui/launcher.go
+  s_7c45f33f389bd5::t_0de49fcc7e8b3f 1-708,713,715-717
+  s_7c45f33f389bd5::t_eedbeafc58dba4 709-712,714
+README.md
+  s_7c45f33f389bd5::t_c069de56141072 3,5,8-10,13-16
+internal/agent/codex_launch.go
+  s_7c45f33f389bd5::t_bc538ac3373bb1 1-36
+internal/agent/launch.go
+  s_7c45f33f389bd5::t_9b36078e946bb6 1-253
+internal/agent/opencode_launch.go
+  s_7c45f33f389bd5::t_335e227bc0890f 1-36
+internal/agent/wsl.go
+  s_7c45f33f389bd5::t_d29abed7812e1c 73-74,123-125
+internal/cli/claude_launch_cli.go
+  s_7c45f33f389bd5::t_711dbbe79e0fbb 98
+internal/cli/launch_cli.go
+  s_7c45f33f389bd5::t_5b1958563882d9 1-277
+internal/cli/main.go
+  s_7c45f33f389bd5::t_7191bc3ba1a823 71,74-75,77-80,501-504,761-765
+internal/launcher/agents.go
+  s_7c45f33f389bd5::t_ee1881f2ed58e8 1-61
+internal/launcher/choice.go
+  s_7c45f33f389bd5::t_87517d995b066b 1-74
+internal/launcher/luxor.go
+  s_7c45f33f389bd5::t_e377e9fbc8848a 1-246
+internal/launcher/models.go
+  s_7c45f33f389bd5::t_5d8d2ab0ae77e9 1-189
+internal/launcher/sandbox.go
+  s_7c45f33f389bd5::t_2da5070a7a955d 1-130
+internal/launcher/state.go
+  s_7c45f33f389bd5::t_b87801cc85b428 1-108
+internal/provider/export_one.go
+  s_7c45f33f389bd5::t_95182bf9520f83 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4283c89f0366c93ccf8305be9c9da114e7cf904b",
+  "prompts": {},
+  "sessions": {
+    "s_7c45f33f389bd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4db942c6-ad5e-4eaa-a797-59961fd1a222",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
