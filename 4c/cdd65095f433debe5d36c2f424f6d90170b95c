@@ -1,0 +1,57 @@
+build/icon/ixio.go
+  s_7c45f33f389bd5::t_88886d2d4ce9d4 1-165
+Makefile
+  s_7c45f33f389bd5::t_6bc004d3339fad 123-130
+  s_7c45f33f389bd5::t_56a1e126d204c1 44,107-111,113-122,199
+internal/cli/main.go
+  s_7c45f33f389bd5::t_87b315315a5a9d 759-763,767-768
+  s_7c45f33f389bd5::t_966836d34b5814 22,321,534,769
+.gitignore
+  s_7c45f33f389bd5::t_5fdbbbc8d7a741 4-6
+README.md
+  s_7c45f33f389bd5::t_f100e79e5d21cf 18-19
+build/darwin/Info.plist
+  s_7c45f33f389bd5::t_7209b7ba5ac9cb 5-9,16-17
+build/darwin/entitlements_test.go
+  s_7c45f33f389bd5::t_1bff56bf39ea96 10-11,76,91
+internal/autostart/autostart_darwin.go
+  s_7c45f33f389bd5::t_3ee33159904063 11,16,127,131
+internal/autostart/autostart_darwin_test.go
+  s_7c45f33f389bd5::t_3e9e9ffa8c323c 16,18,72,88,92,109,125,127,134,149,256,276-277
+internal/autostart/nogui_darwin_test.go
+  s_7c45f33f389bd5::t_66a29f83cdc34e 48,65,73,90,94
+internal/brand/brand.go
+  s_7c45f33f389bd5::t_653e75a3e81ddd 1-19
+internal/daemon/launchd.go
+  s_7c45f33f389bd5::t_ec26b8b5fd2950 16
+internal/gui/app.go
+  s_7c45f33f389bd5::t_bd38fd51cf1776 28,470,684,687,969
+internal/gui/assets/index.html
+  s_7c45f33f389bd5::t_2b3e80ade8b341 10,67-69
+internal/gui/dockflap_test.go
+  s_7c45f33f389bd5::t_71a0e72c11261a 60-64
+internal/gui/instance_darwin.go
+  s_7c45f33f389bd5::t_41457bddde8cd7 8,53
+internal/gui/lightweight.go
+  s_7c45f33f389bd5::t_88ea7e0ccbb403 18,51
+internal/gui/trayglyph_test.go
+  s_7c45f33f389bd5::t_285bee180b7584 100
+internal/update/update.go
+  s_7c45f33f389bd5::t_00eeb1b1f674f4 140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4ccdd65095f433debe5d36c2f424f6d90170b95c",
+  "prompts": {},
+  "sessions": {
+    "s_7c45f33f389bd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4db942c6-ad5e-4eaa-a797-59961fd1a222",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "opencolin <colin@lowenberg.org>"
+    }
+  }
+}
