@@ -7,6 +7,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/yetone/magpie/internal/brand"
 )
 
 // plistDict reads a plist file's top-level dict: each key and its value,
@@ -71,7 +73,7 @@ func TestAppSendsAppleEvents(t *testing.T) {
 		t.Errorf("magpie.entitlements: com.apple.security.automation.apple-events = %q, want true (%v)", ent["com.apple.security.automation.apple-events"], ent)
 	}
 	info := plistDict(t, "Info.plist")
-	if info["CFBundleIdentifier"] != "com.yetone.magpie" {
+	if info["CFBundleIdentifier"] != brand.BundleID {
 		t.Fatalf("Info.plist read wrong: CFBundleIdentifier = %q (%v)", info["CFBundleIdentifier"], info)
 	}
 	if strings.TrimSpace(info["NSAppleEventsUsageDescription"]) == "" {
@@ -86,7 +88,7 @@ func TestAppSendsAppleEvents(t *testing.T) {
 // have (dannisun0412, #8280).
 func TestAppSaysWhyItUsesTheLocalNetwork(t *testing.T) {
 	info := plistDict(t, "Info.plist")
-	if info["CFBundleIdentifier"] != "com.yetone.magpie" {
+	if info["CFBundleIdentifier"] != brand.BundleID {
 		t.Fatalf("Info.plist read wrong: CFBundleIdentifier = %q (%v)", info["CFBundleIdentifier"], info)
 	}
 	if strings.TrimSpace(info["NSLocalNetworkUsageDescription"]) == "" {

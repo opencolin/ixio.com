@@ -1,6 +1,9 @@
 /magpie
 /magpie.exe
 /magpie.app/
+/ixio
+/Ixio.app/
+/ixio-dev
 /dist/
 /magpie-dev
 /rsrc_windows_*.syso

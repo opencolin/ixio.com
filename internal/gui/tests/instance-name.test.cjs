@@ -122,7 +122,7 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 
     await t.test("the app's window keeps its title", async () => {
       const { page, errors } = await open("en", false);
-      assert.equal(await page.title(), "magpie");
+      assert.equal(await page.title(), "Ixio");
       assert.deepEqual(errors, []);
     });
   });

@@ -129,7 +129,10 @@ func unreachableStop(args []string) {
 		return
 	}
 	fmt.Fprintln(os.Stderr, "magpie:", err)
-	if hasGUI && (len(args) == 0 || servesPages(args) && args[0] != "serve" && args[0] != "tui" && args[0] != "web") {
+	// a box is for the app, started where there is no terminal to say it in;
+	// a bare command typed in one opens the launcher (run), so it gets the line
+	bare := len(args) == 0 && !fromTerminal()
+	if hasGUI && (bare || len(args) > 0 && servesPages(args) && args[0] != "serve" && args[0] != "tui" && args[0] != "web") {
 		alert("magpie", err.Error())
 	}
 	os.Exit(1)

@@ -13,7 +13,7 @@ import (
 // login, and again when it stops with a failure.
 type launchd struct{}
 
-// Label is the launch agent's; the tray's at login is com.yetone.magpie.
+// Label is the launch agent's; the app's at login is com.opencolin.ixio (internal/brand).
 const Label = "com.opencolin.ixio.serve"
 
 func home() string {

@@ -41,7 +41,7 @@ ifeq ($(shell go env GOOS),android)
   TAGS = nogui
 endif
 
-.PHONY: assets-pack conpty-pair build-release build cli install test test-ui app icons release release-cli release-windows release-linux clean dev dev-once
+.PHONY: assets-pack conpty-pair build-release build cli install test test-ui app icons ixio-icons release release-cli release-windows release-linux clean dev dev-once
 
 # A release build embeds the UI's files as one zip instead of the tree
 # (internal/gui/assets_packed.go): a Windows or Linux download is the raw
@@ -104,17 +104,30 @@ test-ui:
 	@test -n "$(UI_TESTS)" || { echo "no GUI tests found under internal/gui/tests" >&2; exit 1; }
 	node --test --test-concurrency=$(UI_TEST_CONCURRENCY) --test-timeout=$(UI_TEST_TIMEOUT) --test-force-exit $(UI_TESTS)
 
-# macOS bundle: menu bar app with no Dock icon (LSUIElement).
+# macOS bundle: menu bar app with no Dock icon (LSUIElement). Ixio.app,
+# not magpie.app: its own id (internal/brand), so it sits beside a Magpie. The
+# bundle is signed ad hoc (no developer id): it runs on the computer that
+# made it and on one that fetched it with curl (install.sh); a browser's
+# download needs the developer id and notarisation first.
 app: build-release
-	@rm -rf magpie.app
-	@mkdir -p magpie.app/Contents/MacOS magpie.app/Contents/Resources
-	@cp magpie magpie.app/Contents/MacOS/magpie
-	@cp build/darwin/magpie.icns magpie.app/Contents/Resources/magpie.icns
-	@cp build/darwin/Assets.car magpie.app/Contents/Resources/Assets.car
-	@cp THIRD_PARTY_NOTICES magpie.app/Contents/Resources/THIRD_PARTY_NOTICES
-	@sed 's/@VERSION@/$(VERSION)/' build/darwin/Info.plist > magpie.app/Contents/Info.plist
-	@echo "  magpie.app"
+	@rm -rf Ixio.app
+	@mkdir -p Ixio.app/Contents/MacOS Ixio.app/Contents/Resources
+	@cp ixio Ixio.app/Contents/MacOS/ixio
+	@cp build/darwin/ixio.icns Ixio.app/Contents/Resources/ixio.icns
+	@cp THIRD_PARTY_NOTICES Ixio.app/Contents/Resources/THIRD_PARTY_NOTICES
+	@cp LICENSE Ixio.app/Contents/Resources/LICENSE
+	@sed 's/@VERSION@/$(VERSION:v%=%)/' build/darwin/Info.plist > Ixio.app/Contents/Info.plist
+	@codesign --force --sign - Ixio.app >/dev/null 2>&1 || echo "  (codesign failed: Ixio.app is unsigned)"
+	@echo "  Ixio.app"
 
+# Ixio's icons: the "i" of ixio.com's mark, drawn over the files `icons` below
+# draws Magpie's bird into (the Mac app's, the menu bar's, Linux's), so the
+# bird's file names stay. Run this, not `icons`, to redraw them here.
+ixio-icons:
+	@go run build/icon/ixio.go
+
+# Magpie's own icons (the bird). In this fork the files for the Mac app, the
+# menu bar and Linux are Ixio's: `make ixio-icons` redraws those.
 icons:
 	@go run build/icon/gen.go tray internal/gui/tray.png
 	@go run build/icon/gen.go tray-flap internal/gui/trayflap
@@ -183,7 +196,7 @@ release-linux: assets-pack
 	@$(LEANDEPS) go build $$M -tags "$(TAGS) packedassets $(LEAN)" -trimpath -ldflags="$(LDFLAGS)" -o dist/magpie-linux-$(shell go env GOARCH) .
 
 clean:
-	rm -rf magpie magpie.exe magpie.app dist .overlay .leandeps internal/gui/assets.zip internal/*/*.json.gz internal/gateway/chatpage/chat-demo.packed.zip rsrc_windows_*.syso internal/update/launcher-*.com internal/conptypair/amd64 internal/conptypair/arm64
+	rm -rf magpie magpie.exe magpie.app ixio Ixio.app dist .overlay .leandeps internal/gui/assets.zip internal/*/*.json.gz internal/gateway/chatpage/chat-demo.packed.zip rsrc_windows_*.syso internal/update/launcher-*.com internal/conptypair/amd64 internal/conptypair/arm64
 
 # Development: the UI is served from internal/gui/assets and the window
 # reloads itself when a file there is saved. With fswatch installed, the
