@@ -1,0 +1,82 @@
+internal/gui/trayglyph_test.go
+  s_7c45f33f389bd5::t_285bee180b7584 100
+internal/gui/update.go
+  s_7c45f33f389bd5::t_718691347963ae 238-241
+internal/gui/tests/agent-disconnect-preview.test.cjs
+  s_7c45f33f389bd5::t_35edececd0ca5f 79
+internal/gui/dockflap_test.go
+  s_7c45f33f389bd5::t_71a0e72c11261a 63-67
+  s_7c45f33f389bd5::t_c8f289606a3c52 54-56
+internal/cli/data_cli.go
+  s_7c45f33f389bd5::t_a6c088ba2e069e 132-135
+internal/autostart/nogui_darwin_test.go
+  s_7c45f33f389bd5::t_66a29f83cdc34e 48,65,73,90,94
+internal/cli/update_cli.go
+  s_7c45f33f389bd5::t_43b7648d24ac45 301-302
+  s_7c45f33f389bd5::t_805ec3a26d7287 14
+internal/gui/tests/instance-name.test.cjs
+  s_7c45f33f389bd5::t_86014ae4843080 125
+internal/update/relink.go
+  s_7c45f33f389bd5::t_61d0ef6ff6c64c 75-76
+  s_7c45f33f389bd5::t_abfb92fad5bd96 89-99
+internal/autostart/autostart_darwin.go
+  s_7c45f33f389bd5::t_3ee33159904063 11,16,127,131
+internal/gui/instance_darwin.go
+  s_7c45f33f389bd5::t_41457bddde8cd7 8,56
+  s_7c45f33f389bd5::t_af3c457814e1a7 41-43
+  s_7c45f33f389bd5::t_122360df92386b 21-23
+internal/daemon/launchd.go
+  s_7c45f33f389bd5::t_ec26b8b5fd2950 16
+internal/brand/brand.go
+  s_7c45f33f389bd5::t_653e75a3e81ddd 1-19
+build/icon/ixio.go
+  s_7c45f33f389bd5::t_88886d2d4ce9d4 1-165
+Makefile
+  s_7c45f33f389bd5::t_6bc004d3339fad 123-130
+  s_7c45f33f389bd5::t_56a1e126d204c1 44,107-111,113-122,199
+internal/gui/app.go
+  s_7c45f33f389bd5::t_bd38fd51cf1776 28,470,685,688,970
+  s_7c45f33f389bd5::t_3d6d551d63c8b7 544-545
+internal/cli/main.go
+  s_7c45f33f389bd5::t_87b315315a5a9d 759-763,767-768
+  s_7c45f33f389bd5::t_966836d34b5814 22,321,534,769
+  s_7c45f33f389bd5::t_c6871ffd616472 84
+README.md
+  s_7c45f33f389bd5::t_f100e79e5d21cf 18-19
+internal/gui/lightweight.go
+  s_7c45f33f389bd5::t_88ea7e0ccbb403 18,51
+internal/update/update.go
+  s_7c45f33f389bd5::t_00eeb1b1f674f4 146
+  s_7c45f33f389bd5::t_d02143a4864d63 183
+  s_7c45f33f389bd5::t_335678e1ce28d2 139-144
+build/darwin/Info.plist
+  s_7c45f33f389bd5::t_7209b7ba5ac9cb 5-9,16-17
+internal/gui/tests/brand.test.cjs
+  s_7c45f33f389bd5::t_8b8f62fa49be2d 64
+build/darwin/entitlements_test.go
+  s_7c45f33f389bd5::t_1bff56bf39ea96 10-11,76,91
+internal/gui/assets/index.html
+  s_7c45f33f389bd5::t_2b3e80ade8b341 10,67-69
+.gitignore
+  s_7c45f33f389bd5::t_5fdbbbc8d7a741 4-6
+internal/autostart/autostart_darwin_test.go
+  s_7c45f33f389bd5::t_3e9e9ffa8c323c 16,18,72,88,92,109,125,127,134,149,256,276-277
+internal/update/relink_test.go
+  s_7c45f33f389bd5::t_d1d62ead6ea05e 19-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "97827a51007dc1375bacba938d03226bd2548c2c",
+  "prompts": {},
+  "sessions": {
+    "s_7c45f33f389bd5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4db942c6-ad5e-4eaa-a797-59961fd1a222",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": null
+    }
+  }
+}
