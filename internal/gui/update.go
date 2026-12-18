@@ -235,7 +235,10 @@ func (u *updater) start() {
 	// and this one's remotes (reaching.go)
 	keepReaching(func(ctx context.Context) { provider.KeepRemotesUpdated(ctx, Version) })
 	go u.followReplaced(backendCtx) // the app's or magpie web's update (visamzh on X)
-	if u.bundle != "" {
+	// With updates off (Ixio's) nothing here replaces an app, so there is
+	// nothing to forget or clear; and the folders beside this app
+	// (.magpie-old, .magpie-update) are a Magpie's, if one sits next to it.
+	if u.bundle != "" && !update.Off() {
 		go update.ForgetOldStaging(u.bundle) // #3965
 		// the app the last update replaced, once nothing runs from it
 		go update.KeepRetiredClear(backendCtx, u.bundle)

@@ -136,8 +136,14 @@ func (u updateProxy) CloseIdleConnections() {
 // package's tests turn this off.
 var updatesOff = true
 
+// Off is whether this build never asks a feed for a release: updatesOff,
+// unless MAGPIE_UPDATE_FEED names a feed of its own. What an update leaves
+// beside an app (the retired copy, the staging folder) is then not this
+// build's to tidy.
+func Off() bool { return updatesOff && os.Getenv("MAGPIE_UPDATE_FEED") == "" }
+
 // ErrUpdatesOff is what the update check answers in Ixio.
-var ErrUpdatesOff = errors.New("updates are off in Ixio: reinstall from tokenrelay.sh to get a newer build")
+var ErrUpdatesOff = errors.New("updates are off in Ixio: reinstall from ixio.com to get a newer build")
 
 // Latest asks the feed for the newest release, its notes in English.
 func Latest(ctx context.Context) (*Release, error) { return LatestIn(ctx, "") }
@@ -174,7 +180,7 @@ func LatestStable(ctx context.Context) (*Release, error) {
 // latestAt is channel's release ("" every version) from feed, which asks
 // for it, or from GitHub as Settings' update source says (fallback.go).
 func latestAt(ctx context.Context, feed, lang, channel string) (*Release, error) {
-	if updatesOff && os.Getenv("MAGPIE_UPDATE_FEED") == "" {
+	if Off() {
 		return nil, ErrUpdatesOff
 	}
 	if githubOnly() {

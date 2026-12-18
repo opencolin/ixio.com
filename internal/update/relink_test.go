@@ -16,6 +16,25 @@ func withCLIVersion(t *testing.T, v string) {
 	t.Cleanup(func() { cliVersion = was })
 }
 
+// A copy's `version` says "magpie <version>", or "ixio <version>" from an
+// Ixio: the version is the last word of either, and a release is read from it.
+func TestVersionWord(t *testing.T) {
+	for out, want := range map[string]string{
+		"magpie 0.1.462\n":    "0.1.462",
+		"ixio 0.1.0-ixio.5\n": "0.1.0-ixio.5",
+		"0.1.462":             "0.1.462",
+		"\n":                  "",
+		"":                    "",
+	} {
+		if got := versionWord(out); got != want {
+			t.Errorf("versionWord(%q) = %q, want %q", out, got, want)
+		}
+	}
+	if v := versionWord("ixio 0.1.0-ixio.5\n"); !Released(v) {
+		t.Errorf("%q is not read as a release", v)
+	}
+}
+
 // StaleCLI says only what deserves saying: a copied `magpie` command that
 // is a release *behind* the app — the stale build behind #531's wedged
 // sync. It stays quiet for the installer's link (already follows the app),

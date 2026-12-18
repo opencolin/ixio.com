@@ -15,6 +15,8 @@
 > **Sandbox:** *This computer*; *Docker*, where the agent runs in a container with only the current folder's files shared (it can still reach services on this computer's network; the image is built the first time); *Luxor*, where it runs in a cloud sandbox kept for the repository, in tmux, and Ctrl-b d leaves it running (needs the `luxor` CLI and a sign-in, which ixio offers to set up when you first pick it, and a model from a provider with a key: a Claude or ChatGPT sign-in stays on this computer). E2B and Daytona are listed and not available yet.
 > `s` opens the settings pages (providers, usage, routing, sessions, the library).
 >
+> **Desktop app (macOS).** `make app` builds `Ixio.app`: a menu-bar app with the settings pages in a window, its own id (`com.opencolin.ixio`), login item and tray icon, so it sits beside a Magpie.app. `ixio` typed in a terminal still opens the launcher; the app opens from the Finder, the Dock or at login, or as `ixio app`. The bundle is signed ad hoc, so fetch it with curl; one downloaded in a browser needs a developer id and notarisation first. (`make app OVERLAY=` skips the macOS page-release overlay, which a Go toolchain kept in the module cache can't take.)
+>
 > **Beside Magpie.** Everything below is Magpie's own documentation and still describes the app. Ixio keeps its settings in `~/.config/ixio`, links itself as `ixio`, serves on port 3435 (Magpie's is 3425) and installs its background service as `ixio` / `com.opencolin.ixio.serve`, so it runs beside an installed Magpie without touching it. Some help text and the Windows installer paths still say `magpie`. Updates, share links and the plugin market still use upstream's services at usemagpie.ai.
 
 ---

@@ -5,6 +5,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/yetone/magpie/internal/brand"
 	"github.com/yetone/magpie/internal/proc"
 	"github.com/yetone/magpie/internal/settings"
 	"github.com/yetone/magpie/internal/update"
@@ -17,8 +18,9 @@ import (
 // Login Item the user added, or by the Mac reopening it after a shutdown
 // it wasn't quit for (Crispin on Discord: two magpies after each boot).
 // A start at login just ends; one for the window has the running magpie
-// show its window (the Dock's reopen), and a magpie:// link is opened,
-// which the Mac hands to the running one.
+// show its window (the Dock's reopen), and a link is opened with it by its
+// id: this app has no URL scheme of its own (Info.plist), so a bare open
+// would give the link to a magpie that does.
 func runningAlready(showMain bool, link string) bool {
 	exe, err := os.Executable()
 	if err != nil {
@@ -36,7 +38,9 @@ func runningAlready(showMain bool, link string) bool {
 	log.Println("magpie is running already; handing over to it")
 	switch {
 	case link != "":
-		proc.Command("open", link).Run()
+		if update.Bundle() != "" {
+			proc.Command("open", "-b", brand.BundleID, link).Run()
+		}
 	case showMain:
 		// once in a while at most, so an open that started another of
 		// these (were the running one not known to the Mac) can't go on
@@ -49,7 +53,7 @@ func runningAlready(showMain bool, link string) bool {
 		// by its bundle id: the magpie running may be another copy of the
 		// app, which opening this one's path wouldn't reach
 		if update.Bundle() != "" {
-			proc.Command("open", "-b", "com.yetone.magpie").Run()
+			proc.Command("open", "-b", brand.BundleID).Run()
 		}
 	}
 	return true

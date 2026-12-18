@@ -8,11 +8,12 @@ import (
 	"path/filepath"
 	"regexp"
 
+	"github.com/yetone/magpie/internal/brand"
 	"github.com/yetone/magpie/internal/edit"
 	"github.com/yetone/magpie/internal/lazyre"
 )
 
-const label = "com.yetone.magpie"
+const label = brand.BundleID
 
 func record() string {
 	home, _ := os.UserHomeDir()
@@ -123,11 +124,11 @@ var appDirs = func() []string {
 }
 
 // appFor is the app a copy with no GUI (magpie-cli-darwin) names at login:
-// magpie.app's program in /Applications, else in ~/Applications, where
+// Ixio.app's program in /Applications, else in ~/Applications, where
 // install.sh puts it when /Applications can't be written.
 func appFor(string) string {
 	for _, d := range appDirs() {
-		p := filepath.Join(d, "magpie.app", "Contents", "MacOS", "magpie")
+		p := filepath.Join(d, brand.App, "Contents", "MacOS", brand.Command)
 		if gui, _ := showsTray(p); gui {
 			return p
 		}

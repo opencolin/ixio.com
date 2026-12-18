@@ -72,7 +72,8 @@ func CopiedCLI() string {
 }
 
 // cliVersion asks the binary at path what version it is, and is a var so
-// tests need not build or run one. The command prints "magpie <version>".
+// tests need not build or run one. The command prints "magpie <version>", or
+// "ixio <version>" from an Ixio.
 // The wait is short: it runs while the app is starting to decide whether to
 // say anything, so a copy that hangs must not stall it. Running the old
 // binary isn't purely reading — magpie's start-up runs its migrations first
@@ -85,5 +86,15 @@ var cliVersion = func(path string) string {
 	if err != nil {
 		return ""
 	}
-	return strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(string(out)), "magpie"))
+	return versionWord(string(out))
+}
+
+// versionWord is the version in what `version` printed: the last word of
+// "magpie <version>" or "ixio <version>".
+func versionWord(out string) string {
+	f := strings.Fields(out)
+	if len(f) == 0 {
+		return ""
+	}
+	return f[len(f)-1]
 }

@@ -51,13 +51,20 @@ func TestDockFlapIsTheLogos(t *testing.T) {
 			prev = e
 		}
 	}
+	if _, ok := parseFlapPath("M1 2Q3 4 5 6"); ok {
+		t.Error("a path with Q read as good")
+	}
 	page, err := assets.ReadFile("assets/index.html")
 	if err != nil {
 		t.Fatal(err)
 	}
 	bird, clips, ok := logoPaths(string(page))
 	if !ok {
-		t.Fatal("index.html's bird or a clip path didn't parse")
+		// Ixio's header mark is an "i" with no wing or tail to move, so the
+		// Dock tile doesn't flap (dockReady): the keyframes above are all
+		// there is to hold
+		t.Log("index.html's mark is not a bird with clip paths: the Dock tile does not flap")
+		return
 	}
 	if len(bird.ops) < 100 || bird.ops[0] != 'M' {
 		t.Errorf("the bird read as %d ops", len(bird.ops))
@@ -66,8 +73,5 @@ func TestDockFlapIsTheLogos(t *testing.T) {
 		if len(c.ops) < 4 {
 			t.Errorf("clip %d read as %v", i, c.ops)
 		}
-	}
-	if _, ok := parseFlapPath("M1 2Q3 4 5 6"); ok {
-		t.Error("a path with Q read as good")
 	}
 }

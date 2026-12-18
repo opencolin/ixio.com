@@ -19,6 +19,7 @@ import (
 	"github.com/yetone/magpie/internal/appdir"
 	"github.com/yetone/magpie/internal/applog"
 	"github.com/yetone/magpie/internal/backup"
+	"github.com/yetone/magpie/internal/brand"
 	"github.com/yetone/magpie/internal/browsermcp"
 	"github.com/yetone/magpie/internal/catalog"
 	"github.com/yetone/magpie/internal/ccswitchlink"
@@ -80,7 +81,7 @@ const usage = `ixio — start an agent on any model, in a sandbox
   ixio tui                        the settings pages: providers, usage, routing, sessions, the library
   The rest of this list is Magpie's, and says magpie where it means this program (ixio).
 
-  magpie                          open the app: a window plus a menu bar icon
+  magpie app                      open the app: a window plus a menu bar icon
   magpie tray                     start in the menu bar only
   magpie panel                    open the menu bar icon's quick panel, or close it
   magpie autostart [on|off]       open magpie (in the menu bar) when you log in, or say whether it does
@@ -317,7 +318,7 @@ func Main(v string) {
 		if len(os.Args) > 1 {
 			switch os.Args[1] {
 			case "-v", "--version", "version":
-				fmt.Println("magpie", version)
+				fmt.Println(brand.Command, version)
 				return
 			case "-h", "--help", "help":
 				fmt.Print(mainUsage())
@@ -530,7 +531,7 @@ func run(args []string) error {
 	if len(args) > 0 {
 		switch args[0] {
 		case "-v", "--version", "version":
-			fmt.Println("magpie", version)
+			fmt.Println(brand.Command, version)
 			return nil
 		case "help":
 			fmt.Print(mainUsage())
@@ -755,13 +756,16 @@ func run(args []string) error {
 	// under it once the gateway starts
 	gateway.WhileServing = append(gateway.WhileServing, gateway.KeepBucketArchiveBounded)
 	if len(args) == 0 {
-		if hasGUI {
-			return runOpened()
-		}
-		// ixio with no arguments: the launcher (launch_cli.go), where the old
-		// screen's pages are a key away
+		// ixio with no arguments, typed in a terminal: the launcher
+		// (launch_cli.go), where the old screen's pages are a key away. A
+		// build with the app too does the same: the app opens from where
+		// there is no terminal (the Finder, the Dock, open at login), or
+		// as `ixio app`.
 		if fromTerminal() {
 			return runLauncher()
+		}
+		if hasGUI {
+			return runOpened()
 		}
 		gateway.Serves = "tui"
 		return runTUI()
